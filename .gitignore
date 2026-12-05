@@ -16,7 +16,7 @@ nodes.json
 # личные рабочие документы (не пушим)
 audit_ui_*.md
 /AUDIT_*.md
-docs/audit_*.md
+docs/audit_20*.md
 docs/ux_proposals_*.md
 *.pyc
 __pycache__/

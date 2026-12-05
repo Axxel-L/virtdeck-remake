@@ -1,0 +1,9 @@
+id: time-sleep-call
+language: python
+severity: warning
+message: |
+  time.sleep() here. In UI code this blocks the Qt event loop — use a QTimer or
+  a backend worker instead. In worker threads it is acceptable; keep the sleep
+  out of any code path that runs on the GUI thread (docs/DEV_PROCESS.md).
+rule:
+  pattern: time.sleep($$$ARGS)

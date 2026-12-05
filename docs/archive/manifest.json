@@ -1,0 +1,188 @@
+[
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-06-20.md",
+    "bytes": 16655,
+    "sha256": "ab7f610b3daaac9b0126c59b923a974b337c6122a053808be62a344deb921f2c"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-09-04.md",
+    "bytes": 6416,
+    "sha256": "084003d2ca4078f0c010da40c1517cd2ad6ae71f242500338a71b64f81cc6fcb"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-09-09.md",
+    "bytes": 11886,
+    "sha256": "cfccca0cfdf5f853434203bb1b947d3a085fd933e713fd4d8c683ca2c71d83a7"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-09-10.md",
+    "bytes": 6662,
+    "sha256": "18819a9f4d46b6dba94473136efe940a2791710e75636c8becfa71e3298cae12"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-10-06.md",
+    "bytes": 12561,
+    "sha256": "27e6da49956f9c8f342264800994468fc5a37e0e9b7079e6d0c350def780c288"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-10-08.md",
+    "bytes": 7117,
+    "sha256": "0de152e50ec1b270ad81573debc742c23ce55e0953398a479c79146750ddc4c4"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-10-14.md",
+    "bytes": 19443,
+    "sha256": "8912b43db60fa900f370d56cbe73be8653e26f478e057e88b8d1f0ea2845dac7"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-10-14_FLEET_BACKUP.md",
+    "bytes": 30583,
+    "sha256": "d8dcf9d011686dcbfb8d084e4b2864144dad8c14293227e8761a47dc40c50f38"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-10-14_FLEET_BACKUP_FIX.md",
+    "bytes": 14980,
+    "sha256": "f609009299eed9723179c6b9c498ab15ca6355af010a8d5ad2a95bcf3f154305"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-10-15_PBS_SCOPE.md",
+    "bytes": 26137,
+    "sha256": "ce805b5f439d869e3cd3f7c5fa372903da79e7590ffa30a063fe135646330b0c"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-10-15_PBS_SCOPE_FIX.md",
+    "bytes": 17203,
+    "sha256": "51b2379745ad277e24a14d8e1e7b272aab801b46e56ed8ee3c5bfca36ffe301b"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-10-15_PROVIDER_API.md",
+    "bytes": 35563,
+    "sha256": "68347ecf1f8ec3e4dd67d996a68cf68899da8b7724f435a30ec79852c2415f5a"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-10-15_PROVIDER_API_FIX.md",
+    "bytes": 16959,
+    "sha256": "003751e0bdf85fbb6661d62e8634b7b9a8853d04290ed54ce8f19cb2b3134da2"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-10-15_PROVIDER_API_FIX_6_3_2A.md",
+    "bytes": 24585,
+    "sha256": "3e9ae868f077927436c738d647cffcc3890a3f78a7acc1fc5eb07eb6f1ac2874"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-10-16_AUDIT_REVIEW_FIXES.md",
+    "bytes": 9199,
+    "sha256": "62dc75fa511421fc257650f78ca3bee0ec058059ec849ed0148c7bcd826c029d"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-10-16_PBS_TASK_TRACKING_6_3_3.md",
+    "bytes": 22013,
+    "sha256": "40ce6aeb5791893003868a27c384a2f4457679ec7a0bf3d90dac113b326278c8"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-10-16_POST_6_3_3_REVIEW.md",
+    "bytes": 16741,
+    "sha256": "84fd25e1087ab898b9429e3d38056630e9a6fae02945df367bb57f003299a490"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-10-16_PROVIDER_API_FIX_6_3_2B.md",
+    "bytes": 27617,
+    "sha256": "c7af2099b6d89c7f9c1f417c4a93c9630a7d076dd90a57a024f194979f2020be"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-10-16_UX_UI.md",
+    "bytes": 87324,
+    "sha256": "7ee817ae52a86296ff3915032c0330cfb049c89c5ddcc3688f48994d6142228e"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-10-16_UX_UI_CONSOLIDATED.md",
+    "bytes": 38149,
+    "sha256": "a4cb3783c01cf1fd17fcf25c81ff53fa042571bbec1f23d3dc0633427a4b56f1"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-10-16_UX_UI_DELIGHT.md",
+    "bytes": 36835,
+    "sha256": "004a479d16fa16bbdfa67dd5bee4ecd34bdeaa2c3e2c9a461545df13c322a7c2"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-10-16_UX_UI_GAPS.md",
+    "bytes": 36712,
+    "sha256": "36f0b60b6541ec6ff0818e5e5a690e0055f2951d60553eb33c8d6c81d13c7af3"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-10-16_UX_UI_PLAN.md",
+    "bytes": 13222,
+    "sha256": "757cea627d94f48e726bf6256cebf09adbc0bc9f23b0f32255dd7346e310b770"
+  },
+  {
+    "category": "audits",
+    "source": "docs/AUDIT_2026-10-17_RELEASE_DELTA.md",
+    "bytes": 20045,
+    "sha256": "576d9905957b6cae79d80005ef742dba1fd0209d98f3309e9ecf7e57a46a4740"
+  },
+  {
+    "category": "reports",
+    "source": "docs/REPORT_2026-10-17_UX_UI_3_1_0.md",
+    "bytes": 5684,
+    "sha256": "57ad66ce8574a041a01d8c356ecc1d954169ab89d9e51a1bfb94e03782d8a76f"
+  },
+  {
+    "category": "notes",
+    "source": "docs/FIRST_RUN_ISSUES.md",
+    "bytes": 11414,
+    "sha256": "d8439ada517c62c565c4e381c74e0761d94302ae6179182fe5dbf367b7286cd5"
+  },
+  {
+    "category": "notes",
+    "source": "docs/FleetHealtChatGPT.md",
+    "bytes": 29409,
+    "sha256": "6252ce43b692a4bc116da7236ef55a402d701bc1f3869ed9c56813e7c01dae4c"
+  },
+  {
+    "category": "notes",
+    "source": "docs/PROXCENTER_IDEAS.md",
+    "bytes": 25439,
+    "sha256": "b42fe5ef9deab8be9c6a5c41e483edcb4a5c91300cdb91b7f8f89eb1efbf5cb3"
+  },
+  {
+    "category": "legacy",
+    "source": "CHANGELOG.md",
+    "bytes": 75649,
+    "sha256": "a4f641cf8395debd50e2cfa1815b18d686fa551852ec4ab5b6c740af0f6204e6"
+  },
+  {
+    "category": "legacy",
+    "source": "FEATURES_BACKLOG.md",
+    "bytes": 35576,
+    "sha256": "602d0489b0721955772499ac2a631c4adfa35e1e8543139280b1b56a52b07ff9"
+  },
+  {
+    "category": "legacy",
+    "source": "ROADMAP.md",
+    "bytes": 41495,
+    "sha256": "c26df19c7668356f851858ac22647b6c3feea785d19577d374629125a2957657"
+  }
+]

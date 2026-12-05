@@ -1,0 +1,49 @@
+{
+  "output": {
+    "filePath": "docs/context/virtdeck-context.xml",
+    "style": "xml",
+    "fileSummary": true,
+    "directoryStructure": true,
+    "showLineNumbers": false,
+    "compress": false,
+    "copyToClipboard": false
+  },
+  "include": [
+    "virtdeck/**/*.py",
+    "tests/**/*.py",
+    "scripts/**/*.py",
+    "tools/**/*.py",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "README.md",
+    "ARCHITECTURE.md",
+    "VISION.md",
+    "pyproject.toml",
+    "ruff.toml",
+    "package.json",
+    "docs/README.md",
+    "docs/DEV_PROCESS.md",
+    "docs/AUDIT_PROCESS.md",
+    "docs/RELEASE_PROCESS.md",
+    "docs/FEATURES.md",
+    "docs/THEMES.md",
+    "docs/COMPETITORS.md"
+  ],
+  "ignore": {
+    "useGitignore": true,
+    "useDefaultPatterns": true,
+    "customPatterns": [
+      "docs/archive/**",
+      "docs/context/**",
+      "docs/AUDIT_*.md",
+      "docs/REPORT_*.md",
+      "docs/assets/**",
+      "CHANGELOG.md",
+      "ROADMAP.md",
+      "FEATURES_BACKLOG.md",
+      "uv.lock",
+      "**/__pycache__/**",
+      "**/*.pyc"
+    ]
+  }
+}

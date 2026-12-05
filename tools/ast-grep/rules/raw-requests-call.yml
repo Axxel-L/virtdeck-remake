@@ -1,0 +1,11 @@
+id: raw-requests-call
+language: python
+severity: warning
+message: |
+  Raw requests call. Route PVE/PBS traffic through create_provider(cfg) or
+  build_requests_session(cfg) instead (docs/DEV_PROCESS.md, "Workers / threads").
+note: |
+  Only allowed for bootstrap code that cannot use a provider/session yet.
+  Add a short "why" comment when the exception is intentional.
+rule:
+  pattern: requests.$METHOD($$$ARGS)

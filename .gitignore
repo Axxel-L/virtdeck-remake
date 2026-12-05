@@ -1,0 +1,36 @@
+.antigravitycli/
+*.buildinfo
+*.changes
+*.ddeb
+*.deb
+# debian build artifacts
+debian/.debhelper/
+debian/debhelper-build-stamp
+debian/files
+debian/virtdeck/
+debian/tmp/
+.DS_Store
+nodes.enc
+nodes.json
+.omo/
+# личные рабочие документы (не пушим)
+audit_ui_*.md
+/AUDIT_*.md
+docs/audit_*.md
+docs/ux_proposals_*.md
+*.pyc
+__pycache__/
+venv/
+.venv/
+# build / tooling caches
+.pytest_cache/
+.ruff_cache/
+virtdeck.egg-info/
+build/
+
+# AI / agent tooling (installed + generated, never committed)
+node_modules/
+.bun/
+docs/context/
+repomix-output.xml
+*.repomix.xml

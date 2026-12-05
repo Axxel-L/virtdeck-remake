@@ -1,0 +1,30 @@
+{
+  "name": "virtdeck",
+  "version": "3.1.2",
+  "private": true,
+  "description": "Agent/AI tooling for the VirtDeck repository. The app itself is Python (see pyproject.toml); this package only wires context and structural-search tooling via bun.",
+  "type": "module",
+  "scripts": {
+    "context": "repomix --config repomix.config.json --compress --ignore 'tests/**'",
+    "context:compressed": "repomix --config repomix.config.json --compress",
+    "context:full": "repomix --config repomix.config.json",
+    "search": "ast-grep run -l python virtdeck",
+    "scan": "ast-grep scan virtdeck",
+    "docs:dupes": "python3 -m tools.docs.find_duplicates docs",
+    "docs:slice": "python3 -m tools.docs.slice_docs",
+    "docs:tables": "python3 -m tools.docs.compact_tables",
+    "docs:archive": "python3 -m tools.docs.archive_docs",
+    "docs:archive:dry": "python3 -m tools.docs.archive_docs --dry-run",
+    "release:check": "python3 scripts/check_release.py",
+    "test": ".venv/bin/python -m pytest -q",
+    "lint": ".venv/bin/ruff check virtdeck tests tools"
+  },
+  "devDependencies": {
+    "@ast-grep/cli": "0.51.3",
+    "repomix": "1.19.0"
+  },
+  "trustedDependencies": ["@ast-grep/cli"],
+  "engines": {
+    "bun": ">=1.1"
+  }
+}

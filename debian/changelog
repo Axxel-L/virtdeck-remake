@@ -1,0 +1,587 @@
+virtdeck (2.11.3-1) unstable; urgency=medium
+
+  * Perf: window appears in ~1s instead of ~3.3s — deferred detail tab
+    building, background pyqtgraph warm-up, requests import moved out of
+    the startup path, keyring backend detected once
+  * Perf: detail tabs are built in small chunks after the window shows;
+    charts are created lazily on first data — selecting an object no
+    longer freezes the UI for seconds on first click
+
+ -- Taurus McLure <taurus@mclure.ru>  Mon, 07 Sep 2026 18:00:00 +0300
+
+virtdeck (2.11.2-1) unstable; urgency=medium
+
+  * New: animated spinners for async data loading (storage tables, monitoring
+    charts, VM metrics, task history, host metrics, quorum card)
+  * Fix: storage content tabs shifted by one (stale raw indexes 10-13 in
+    load_storage_content) — chart under "Backups", ISO under "Templates" etc.
+  * Fix: soft refresh rebuilds the tree when cluster structure changes, so
+    storages/VMs/nodes removed on the PVE side disappear promptly
+  * Fix: fetch workers cancelled on quit — shutdown no longer lingers up to
+    ~80s; pool wait reduced 3s -> 1s
+  * Fix: loading pages keep QLabel-compatible setText/text API
+  * Fix: right-panel tables fit at FullHD; standalone local storages visible
+    in Storages view; storage detail prefers plugintype
+  * Perf: deferred requests import and cached keyring backend — faster startup
+
+ -- Taurus McLure <taurus@mclure.ru>  Mon, 07 Sep 2026 12:00:00 +0300
+
+virtdeck (2.11.1-1) unstable; urgency=medium
+
+  * Fix: TypeError on every cluster metrics refresh — MetricCard.set_value()
+    now accepts the optional subtitle kwarg (cluster quorum card)
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 04 Sep 2026 13:00:00 +0300
+
+virtdeck (2.11.0-1) unstable; urgency=medium
+
+  * New: tree redesign — flat top level (groups, clusters, standalone hosts),
+    Hosts/Storages view modes with deduplicated shared storages
+  * New: global search storage results switch the tree to the Storages view
+  * Fix: global search jump to a local storage of a cluster node
+    (search keys now mirror the tree)
+  * Changed: ungroup via context menu "Remove from group" (drag&drop onto
+    sections removed together with the sections)
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 04 Sep 2026 12:00:00 +0300
+
+virtdeck (2.10.0-1) unstable; urgency=medium
+
+  * New: per-item tree notes in a second tree column (host default = FQDN)
+  * New: user-defined host groups with drag&drop and aggregated summary
+  * New: global search (Ctrl+F) across VMs, hosts, pools and storages
+  * New: bulk VM actions (multi-select Start/Shutdown/Reboot/Stop)
+  * New: snapshot rollback for VMs and containers
+  * Refactor: DataProvider protocol + ProxmoxProvider facade, Plugin API seed
+  * Fix: audit batches 1-7 (worker queueing, stale-result guards, dialogs, UI polish, i18n)
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 04 Sep 2026 08:00:00 +0300
+
+virtdeck (2.8.1-1) unstable; urgency=medium
+
+  * Fix: LXC restore used 'name' instead of 'hostname' param; 'unique' only for QEMU
+  * Fix: PVE8 /cluster/jobs filtered to vzdump type only (was returning all job types)
+  * Fix: removed dead /cluster/replication call (endpoint doesn't exist)
+  * Fix: PVE8 job create/update now includes type=vzdump param
+  * Fix: ClusterJobUpdateWorker stripped 'id' from PUT body (was causing 400 error)
+  * Fix: BackupJobDialog — weekday names now translatable (tr() at call time)
+  * Fix: BackupJobDialog — prune-backups parsing handles keep-last=N format
+  * Fix: BackupJobDialog — Save button disabled when no backup storages
+  * Fix: BackupJobDialog — bool("0")==True for enabled field (now int())
+  * Fix: BackupJobDialog — removed dead is_pve8 parameter
+  * Fix: VzdumpDialog — canonical i18n key 'Backup VM {vmid}'
+  * Fix: VM backup tab — storage name now shown in Storage column (was empty)
+  * Fix: VM backup tab — generation guard prevents cross-VM data corruption on rapid switch
+  * Fix: cluster snapshots crash — data is list not dict (was calling .items() on list)
+  * Fix: cluster storage aggregation filtered by cluster name (was summing all clusters)
+  * Fix: cluster health tab completion check for hosts without config
+  * Fix: backup jobs fetched for cluster-member hosts via cluster config
+  * Fix: TabIndex.HARDWARE now hidden on type switch (was always visible)
+  * Fix: notification — online→online no longer shows spurious toast
+  * Fix: notification — vm_status_changed unused old_status parameter removed
+
+ -- Taurus McLure <taurus@mclure.ru>  Mon, 13 Jul 2026 00:00:00 +0300
+
+virtdeck (2.8.0-1) unstable; urgency=medium
+
+  * New features: VM on-demand backup (vzdump) with storage, mode, compression
+  * New features: VM restore from backup with auto-suggested VMID
+  * New features: backup jobs scheduling (Daily/Weekly/Custom, PVE 8+ and PVE 7)
+  * New features: cluster-level tabs (VMs, Storage, Snapshots, Health, Backup Jobs)
+  * New features: cluster summary cards (hosts, VMs, CPU, RAM, storage)
+  * New features: VM stats header (VMs total, CPU used, RAM used)
+  * Fix: FadeToast crash — weakref pattern for deleted toasts
+  * Fix: cluster health tab stuck on Loading — done/total counter
+
+ -- Taurus McLure <taurus@mclure.ru>  Mon, 13 Jul 2026 00:00:00 +0300
+
+virtdeck (2.6.0-1) unstable; urgency=medium
+
+  * New features: status bar, tray icon, RRD timeframe persist, node comparison
+  * New features: multi-cluster dashboard (Clusters|Nodes toggle)
+  * New features: health check tab (CPU/mem/disk thresholds, PVE services)
+  * New features: audit log filters (text search + status dropdown)
+  * New features: pool resource summary cards (VMs/CPU/RAM/Disk with progress bars)
+  * New features: offline mode (cached resources on startup)
+  * Fix: SSL error detection (self-signed/expired/invalid certificates)
+  * Fix: session leak — requests.Session closed in all 13 ProxmoxAPI workers
+  * Fix: node deduplication — standalone hosts with same PVE node name no longer count each other's VMs
+  * Fix: CardList key collisions (node@host_name instead of node)
+  * Fix: summary view column alignment + VMs column
+  * Fix: standalone hosts no longer appear in cluster node compare
+  * Fix: pool metric cards fixed height (was expanding to fill space)
+  * Fix: compact audit log filter bar
+  * Fix: tasks table sort freeze (Python sort instead of sortItems)
+  * Fix: worker memory leak — disconnect signal connections in _discard_worker
+  * Fix: cluster summary VM count matched by host_name set
+  * _I18N_VERSION bumped 5→10
+
+ -- Taurus McLure <taurus@mclure.ru>  Wed, 08 Jul 2026 12:00:00 +0300
+
+virtdeck (2.5.1-1) unstable; urgency=medium
+
+  * Bugfix release: comprehensive code audit (~21 bugs fixed)
+  * Backend: token value bug, SSL inversion, session leak, pool race, KeyError guards
+  * UI: .get() guards in worker callbacks, spinner leak, hotplug typo fix
+  * Metrics: RRD KeyError, notification crash, double emit, sort arrow
+  * Host workers tracked and cancelled on tab switch
+  * i18n: 8 missing lowercase status keys, tr() wrapping
+  * Dead code removed: _vm_iso_pending, _iso_volids, _disk_visible, _scroll
+  * Resource leaks: cache eviction, QTimer parent, freeze thread stop
+  * _I18N_VERSION bumped 4→5 to force re-seed
+
+ -- Taurus McLure <taurus@mclure.ru>  Tue, 07 Jul 2026 09:30:00 +0300
+
+virtdeck (2.5.0-1) unstable; urgency=medium
+
+  * CardList widget — replaces QTableWidget for list-style views
+  * Redesign: Host VMs as card rows (dot + name + status/cpu/ram/disk/uptime)
+  * Redesign: Cluster Summary as QStackedWidget (host list + cluster list)
+  * Redesign: Storage Overview as card rows (name + type/content/location/usage)
+  * Fix: column widths tuned to real PVE data (13 VMs, 6 storages)
+  * Fix: 7 missing ru translations added (PVE, uptime, remote-viewer, action errors)
+  * i18n: _I18N_VERSION bumped 3→4 to force re-seed
+
+ -- Taurus McLure <taurus@mclure.ru>  Mon, 06 Jul 2026 14:00:00 +0300
+
+virtdeck (2.4.0-1) unstable; urgency=medium
+
+  * Redesign: theme refresh — softer palette, borderless tables, more air
+  * Redesign: header bar (icon-only toolbar, brand label right-aligned)
+  * Redesign: segmented control tabs (accent underline, no pane chrome)
+  * Redesign: title block with subtitle (status · resources · uptime)
+  * Redesign: host monitoring via MetricCards (unified with VM, was HTML table)
+  * Redesign: charts area-fill + softer grid (was line-only on white)
+  * Redesign: hardware/options borderless key-value (was table with grid)
+  * Redesign: AddServer dialog section titles + dividers (was unstyled QGroupBox)
+  * MetricCard: QFrame + objectName, 18pt value, auto-graded progress colors
+
+ -- Taurus McLure <taurus@mclure.ru>  Mon, 06 Jul 2026 13:00:00 +0300
+
+virtdeck (2.3.2-1) unstable; urgency=medium
+
+  * Fix: resolve fonts dynamically via QFontDatabase, drop hardcoded Terminus
+  * Chore: move AUDIT_2026-06-20.md to docs/, expand .gitignore
+  * CI: add ci.yml (ruff check, Python 3.10/3.11/3.12 matrix)
+  * CI: add ruff.toml + lint autofixes (55 issues fixed)
+
+ -- Taurus McLure <taurus@mclure.ru>  Mon, 06 Jul 2026 12:00:00 +0300
+
+virtdeck (2.3.1-1) unstable; urgency=medium
+
+  * Fix: Windows build — add hidden imports for proxmoxer.backends,
+    proxmoxer.tools, keyring.backends (lazy imports missed by PyInstaller)
+  * Fix: add PySide6.QtSvg to hidden imports (QSvgRenderer in icons.py)
+
+ -- Taurus McLure <taurus@mclure.ru>  Mon, 22 Jun 2026 21:30:00 +0300
+
+virtdeck (2.3.0-1) unstable; urgency=medium
+
+  * Feature: VM migration within cluster (QEMU only, LXC not supported by PVE)
+  * Feature: VM cloning (QEMU + LXC) — full/linked, target node, storage
+  * Feature: Windows NSIS multilingual installer (en/ru/ar/fr/es/zh)
+  * New icons: migrate, clone
+
+ -- Taurus McLure <taurus@mclure.ru>  Mon, 22 Jun 2026 20:00:00 +0300
+
+virtdeck (2.2.3-1) unstable; urgency=medium
+
+  * Show SSL certificate trust state in host detail panel info table
+    (between Address and PVE version rows)
+
+ -- Taurus McLure <taurus@mclure.ru>  Mon, 22 Jun 2026 19:30:00 +0300
+
+virtdeck (2.2.2-1) unstable; urgency=medium
+
+  * Fix: SSL trust toggle in host context menu now shows explicit state
+    with lock/unlock icon and "trusted"/"untrusted" label instead of
+    ambiguous checkable action
+
+ -- Taurus McLure <taurus@mclure.ru>  Mon, 22 Jun 2026 19:00:00 +0300
+
+virtdeck (2.2.1-1) unstable; urgency=medium
+
+  * Fix: invert trust_ssl logic — checkbox ON = accept cert (verify=False),
+    checkbox OFF = strict verification (verify=True). Default: ON (backward
+    compatible). Previous v2.2.0 had it backwards.
+  * Add tooltip explaining checkbox meaning
+
+ -- Taurus McLure <taurus@mclure.ru>  Mon, 22 Jun 2026 18:30:00 +0300
+
+virtdeck (2.2.0-1) unstable; urgency=medium
+
+  * Feature: per-host SSL certificate validation toggle
+    - Add "Trust SSL certificate" checkbox in add-server dialog
+    - Add checkable "Trust SSL certificate" action in host context menu
+    - All ProxmoxAPI and requests calls honor trust_ssl from node config
+    - Default: do not trust (accept self-signed, backward compatible)
+
+ -- Taurus McLure <taurus@mclure.ru>  Mon, 22 Jun 2026 18:00:00 +0300
+
+virtdeck (2.1.2-1) unstable; urgency=medium
+
+  * Fix: cluster summary showing ghost progressbar + missing host
+    (table not cleared between cluster_folder (5 cols + span) and
+    cluster view (6 cols) — stale cellWidgets and spans leaked)
+
+ -- Taurus McLure <taurus@mclure.ru>  Mon, 22 Jun 2026 17:00:00 +0300
+
+virtdeck (2.1.1-1) unstable; urgency=medium
+
+  * Fix: host info collapsed from 10 fields to 4 after soft refresh
+    (update_host_cells was rewriting full HTML with reduced version)
+  * Fix: VM disk always showing 0/empty (PVE API returns disk=0 for QEMU)
+    Show disk size instead, real usage only for LXC containers
+  * Fix: cluster summary ★ prefix breaking update_cluster_summary_cells lookup
+  * i18n: 1 new key in 5 languages
+
+ -- Taurus McLure <taurus@mclure.ru>  Mon, 22 Jun 2026 16:00:00 +0300
+
+virtdeck (2.1.0-1) unstable; urgency=medium
+
+  * Tree: preserve expanded state on rebuild (don't collapse unsaved items)
+  * Cluster summary: mark cluster_rep host with ★ and bold
+  * VmMetricsWidget: fix metric switching (use stable keys, not tr() strings)
+  * Host VM table: add VM icons, RAM, disk usage, uptime columns
+  * Pool VM table: add VM icons
+  * Storage tables: add storage/backup/disk icons
+  * Network table: add network interface icons
+  * Services table: add service icons
+  * Host disks table: add disk icons
+  * ISO/templates content tables: add iso/template icons
+  * Hardware widget: add TPM icon
+  * New icon: tpm (chip with pins)
+
+ -- Taurus McLure <taurus@mclure.ru>  Mon, 22 Jun 2026 15:00:00 +0300
+
+virtdeck (2.0.3-1) unstable; urgency=medium
+
+  * save_config: keyring D-Bus calls moved outside _DB_LOCK (prevent blocking)
+  * _migrate_old_db: remove orphaned tasks_cache.sqlite if config.sqlite exists
+  * export_config: warn user when tokens missing (keyring unavailable)
+  * VM detail: show error message instead of "Loading..." forever when cfg not found
+  * i18n: 2 new keys in 5 languages
+
+ -- Taurus McLure <taurus@mclure.ru>  Mon, 22 Jun 2026 14:00:00 +0300
+
+virtdeck (2.0.2-1) unstable; urgency=medium
+
+  * Fix: VM detail info not loading after adding host
+    (detail_panel._cfg_by_name was stale — workers got empty token_value)
+
+ -- Taurus McLure <taurus@mclure.ru>  Mon, 22 Jun 2026 13:00:00 +0300
+
+virtdeck (2.0.1-1) unstable; urgency=medium
+
+  * Fix: newly added cluster host not loading until restart
+    (tree_panel._cfg_by_name not updated on add/remove/refresh-token)
+
+ -- Taurus McLure <taurus@mclure.ru>  Mon, 22 Jun 2026 12:00:00 +0300
+
+virtdeck (2.0.0-1) unstable; urgency=medium
+
+  * BREAKING: master password removed, tokens now stored in system keyring
+  * Config storage migrated from nodes.enc/nodes.json to config.sqlite
+  * keyring library added as dependency (KWallet/GNOME Keyring/Windows Credential Manager)
+  * Each node's token_value stored as separate keyring secret (virtdeck://node:{name})
+  * Export/import: encrypted bundle with password (includes tokens)
+  * DB migration: tasks_cache.sqlite auto-renamed to config.sqlite
+  * Node removal now cleans up keyring entries
+  * i18n: 4 new keys in 5 languages
+
+ -- Taurus McLure <taurus@mclure.ru>  Mon, 22 Jun 2026 00:00:00 +0300
+
+virtdeck (1.5.0-1) unstable; urgency=medium
+
+  * About dialog with version, author, license, source link
+  * Toolbar: About button (info icon)
+  * Refactor: extract VM action confirm dialog to shared helper (C5)
+  * i18n: 6 new keys in 5 languages (About, Author, License, Source, etc.)
+
+ -- Taurus McLure <taurus@example.com>  Sat, 21 Jun 2026 00:00:00 +0300
+
+virtdeck (1.4.2-1) unstable; urgency=medium
+
+  * Fix: FadeToast RuntimeError (C++ object deleted before Python ref cleared)
+  * Fix: VM action buttons not updating after start/stop/shutdown
+
+ -- Taurus McLure <taurus@example.com>  Fri, 20 Jun 2026 12:00:00 +0300
+
+virtdeck (1.4.1-1) unstable; urgency=medium
+
+  * Fix: config import not applied (nodes_cfg vs nodes_config typo)
+  * Fix: import_config(merge=True) could write plaintext instead of encrypted
+  * Fix: VM metrics chart broke when switching between CPU/RAM and Network/Disk
+  * Fix: VM config editor hardcoded vm_type=qemu, broke LXC container editing
+  * Fix: host VMs table empty when host_data dict was empty
+  * Fix: .vv file leaked in /tmp on remote-viewer launch failure
+  * Cleanup: remove dead code (find_vm, FIELD_REVERSE, get_builtin_dict, has_items)
+  * Cleanup: consolidate _LOADING_STYLE and _pstyle duplicates
+  * Cleanup: standardize imports (json alias, local imports → top-level)
+
+ -- Taurus McLure <taurus@example.com>  Fri, 20 Jun 2026 00:00:00 +0300
+
+virtdeck (1.4.0-1) unstable; urgency=medium
+
+  * Redesign Monitoring tab: 3x2 MetricCard grid with progress bars +
+    expanding chart. Replace flat parameter table.
+  * Hardware/Options tabs: section headers with bold values and device
+    type icons.
+  * History tab: colored circle status badges.
+  * Host monitoring: HTML-formatted info panel.
+  * Fix toast positioning and hastate reading from basic data.
+  * Section label i18n in 5 languages.
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 20 Jun 2026 00:00:00 +0000
+
+virtdeck (1.3.1-1) unstable; urgency=medium
+
+  * Move export/import from File menu to toolbar. Add Add Server button
+    and separators. Remove menu bar.
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 19 Jun 2026 00:00:00 +0000
+
+virtdeck (1.3.0-1) unstable; urgency=medium
+
+  * Add config export/import (File menu). Encrypted nodes.enc can be
+    transferred between computers. Import merges by host+user.
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 19 Jun 2026 00:00:00 +0000
+
+virtdeck (1.2.2-1) unstable; urgency=medium
+
+  * Add PyInstaller spec for Windows build (packaging/virtdeck-win.spec).
+  * Add build-windows job to GitHub Actions release workflow.
+  * Release now includes .zip for Windows alongside .deb, .rpm, .whl.
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 19 Jun 2026 00:00:00 +0000
+
+virtdeck (1.2.1-1) unstable; urgency=medium
+
+  * Cross-platform config paths: %APPDATA%/virtdeck on Windows,
+    ~/Library/Application Support/virtdeck on macOS.
+  * Cross-platform remote-viewer launch: search Program Files on Windows,
+    platform-aware install hint in error message.
+  * Add Windows classifier to pyproject.toml.
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 19 Jun 2026 00:00:00 +0000
+
+virtdeck (1.2.0-1) unstable; urgency=medium
+
+  * L3: replace hardcoded column widths with ResizeToContents for data
+    columns in host_tabs (2 tables) and vm_pool_widget. cluster_tasks_widget
+    keeps Interactive (user-persisted widths).
+  * L4: remove manual [:50] truncation of disk model string in
+    host_disks_table.
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 19 Jun 2026 00:00:00 +0000
+
+virtdeck (1.1.9-1) unstable; urgency=medium
+
+  * L1: setFixedSize -> setMinimumSize on 3 QDialogs (password dialog,
+    security dialog, add_server_dialog).
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 19 Jun 2026 00:00:00 +0000
+
+virtdeck (1.1.8-1) unstable; urgency=medium
+
+  * L6: vm_action_bar setFixedHeight(32) -> setMinimumHeight(32), action
+    buttons setFixedHeight(24) -> setMinimumHeight(24).
+  * L7: storage_plot_widget setFixedHeight(220) -> setMinimumHeight(220).
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 19 Jun 2026 00:00:00 +0000
+
+virtdeck (1.1.7-1) unstable; urgency=medium
+
+  * H2: show notification toast with error text on traceback (3 sites:
+    soft_refresh, show_details, display_full_vm_info). Full traceback
+    still written to stderr.
+  * M3: empty table placeholder "No data" when rows==0 (6 tables:
+    vm_hardware, vm_options, vm_pool, cluster_summary, host_vm,
+    storage). New set_empty_placeholder() helper in _table_utils.py.
+  * M5: confirmation dialog for shutdown/reboot/suspend (previously
+    only stop/reset confirmed). 5 actions now confirm.
+  * M7: context menu on VM in tree now has Start/Shutdown/Reboot/Stop/
+    Reset/Console actions + Delete. Actions disabled based on VM status.
+    New signals vm_action_requested + console_requested in TreePanel,
+    handlers in MainWindow.
+  * i18n: add 4 new keys to all 5 languages (Error: {err}, Send ACPI
+    shutdown/reboot to VM {vmid}?, Suspend VM {vmid}?).
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 19 Jun 2026 21:00:00 +0300
+
+virtdeck (1.1.6-1) unstable; urgency=medium
+
+  * M1: replace ~30 hardcoded QColor("#hex") with Color.* constants from
+    theme.py across _host_tabs, _vm_tabs, _constants, _storage_tabs,
+    vm_task_history_widget, cluster_tasks_widget, vm_pool_widget,
+    vm_metrics_widget.
+  * M2: replace ~20 inline setStyleSheet hex colors with Color.* across
+    mainwindow, tree_panel, add_server_dialog, create_vm_dialog,
+    detail_panel/__init__, _table_utils, vm_config_editor_dialog,
+    vm_device_editors, notification.
+  * theme.py: extend Color class with STATUS_OK/WARN/ERR, GRAY_*,
+    SLATE_*, D1_D5_DB, WARN_ROW_BG, OK_ROW_BG, ERROR_RED constants for
+    Tailwind palette used in tables/widgets (existing SUCCESS/DANGER/
+    WARNING preserved for notifications/QSS).
+  * No visual change — all hex values preserved via new Color constants.
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 19 Jun 2026 20:00:00 +0300
+
+virtdeck (1.1.5-1) unstable; urgency=medium
+
+  * H1: wrap hardcoded Russian status bar text "Хостов:/ВМ:/Обновлено:" and
+    "running..." in tr() — now translatable (was invisible to i18n).
+  * M4: add tooltips to all 6 VM action buttons + Console button explaining
+    ACPI vs hard reset vs force stop difference.
+  * M6: add accessibleName + toolTip to braille refresh spinner — screen
+    readers now announce "Refreshing data" instead of braille dots.
+  * M8: wrap int(vmid_text) in try/except ValueError — prevents uncaught
+    crash if user pastes invalid text bypassing QIntValidator.
+  * H3: add Refresh toolbar button (manual data refresh).
+  * H4: add keyboard shortcuts: Ctrl+R/F5 (refresh), Ctrl+Q (quit),
+    Ctrl+N (add server), Del (delete selected tree item).
+  * tree_panel.request_delete_current() — Del handler dispatches to
+    vm_delete_requested or host_remove_requested based on selection type.
+  * i18n: add 11 new keys to all 5 languages (ru, ar, zh, fr, es):
+    "Hosts: {ok}/{total}  VMs: {vms}  Updated: {ts}", "Send ACPI shutdown
+    signal to VM", "Send ACPI reboot signal to VM", "Hard reset VM
+    (unsaved data will be lost)", "Force stop VM (kill process, unsaved
+    data lost)", "Resume suspended VM", "Open SPICE/VNC console", "Refresh",
+    "Refresh data", "Refreshing data", "Data refresh in progress".
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 19 Jun 2026 19:00:00 +0300
+
+virtdeck (1.1.4-1) unstable; urgency=medium
+
+  * i18n: split tr("Serial") into "Serial" (disk serial number column, e.g.
+    "Серийный номер") and "Serial port" (VM display type serial0, e.g.
+    "Последовательный порт") — same English word used in two unrelated
+    contexts in PVE.
+  * i18n: translate 6 identity keys (where value == key) in all 5 languages:
+    Direct sync, RAM (GiB), Unsafe, VM Generation ID, Write back,
+    Write through.
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 19 Jun 2026 18:00:00 +0300
+
+virtdeck (1.1.3-1) unstable; urgency=medium
+
+  * i18n: add 213 missing Russian translations to ru.json.
+  * i18n: add 20-21 missing keys to ar/zh/fr/es.json.
+  * i18n: all 517 unique tr() call sites now have translations in all 5
+    languages (ru, ar, zh, fr, es).
+  * Previously missing keys included: Backup, Clone, Migrate, Snapshot, HA
+    state, Boot disk, EFI disk, SCSI controller, all VM action labels
+    (Start/Stop/Suspend/Reset/Reboot VM/Container), network I/O labels
+    (In/Out/Disk Read/Disk Write), VM creation dialog fields (BIOS, Bridge,
+    Bus, Cache, Chipset, Cores, Queues, Sockets, VGA, VLAN tag), security
+    labels (Set master password, Repeat password, Wrong password), error
+    messages (SPICE proxy error, Token creation error, VV file write error),
+    and many more.
+  * Bump _I18N_VERSION 2 -> 3 to force DB re-seed on next launch.
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 19 Jun 2026 17:00:00 +0300
+
+virtdeck (1.1.2-1) unstable; urgency=medium
+
+  * Fix QProgressBar OverflowError when storage/host reports used>0 but total=0.
+  * Pre-existing bug surfaced by S3 verification runtime test.
+  * Root cause: `total = st.get("total", 0) or 1` made the `if total else 0` guard
+    ineffective — when API returns total=0 with used>0, pct = used*100 overflowed
+    int32 (QProgressBar.setValue limit).
+  * Add safe_pct(used, total) helper in _table_utils.py with 0-100 clamping.
+  * Replace 10 unsafe pct calculation sites in detail_panel/ (_host_tabs.py,
+    _storage_tabs.py) and 2 in tree_panel.py.
+  * Add clamping in vm_pool_widget.py for consistency.
+  * Add clamping in _progress_style() in _constants.py for defense-in-depth.
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 19 Jun 2026 16:00:00 +0300
+
+virtdeck (1.1.1-1) unstable; urgency=medium
+
+  * Post-S3 cleanup: remove unused imports from detail_panel/ package.
+  * Removed: parse_pve_error, save_ui_state, load_ui_state (__init__.py),
+    get_icon (_host_tabs, _storage_tabs, _vm_tabs),
+    compact_table (_storage_tabs), set_cell_text (_vm_tabs),
+    Signal, VM_ACTION_BUTTON_LABELS, VM_ACTION_ICONS, QPushButton (_vm_tabs),
+    QSizePolicy (_storage_tabs), QHeaderView (_table_utils),
+    _fmt_pveversion (_host_tabs top-level — kept as local import).
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 19 Jun 2026 15:00:00 +0300
+
+virtdeck (1.1.0-1) unstable; urgency=medium
+
+  * S3: decompose detail_panel.py (2509 lines) into detail_panel/ package.
+  * Tab logic split into _host_tabs.py, _storage_tabs.py, _vm_tabs.py (controller classes).
+  * Static helpers in _table_utils.py, worker management in _worker_manager.py.
+  * Constants and TabIndex enum in _constants.py. DetailPanel is now a thin coordinator (~300 lines).
+  * Public API unchanged — mainwindow.py sees zero difference.
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 19 Jun 2026 14:00:00 +0300
+
+virtdeck (1.0.4-1) unstable; urgency=medium
+
+  * R1/R2/R3: defensive race condition fixes — copy lists before iteration, atomic generation guard in soft_refresh.
+  * M7: remove duplicate setStyleSheet/setDefaultAlignment on datacenter_summary (already set via _make_table).
+  * Add missing 'Force stop' and 'Force stop VM {vmid}' translations to ru.json.
+  * seed_translations: forced re-seed when _I18N_VERSION changes (existing users get updated translations).
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 19 Jun 2026 13:00:00 +0300
+
+virtdeck (1.0.3-1) unstable; urgency=medium
+
+  * O6: i18n translations moved from inline Python dicts to external JSON files (one per language).
+  * Only the active language is loaded into memory instead of all five.
+  * Translators can now edit a single JSON file without touching Python.
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 19 Jun 2026 12:40:00 +0300
+
+virtdeck (1.0.2-1) unstable; urgency=medium
+
+  * O1: debounced tree rebuild — intermediate updates (final=False) coalesce via 150ms QTimer instead of N full rebuilds.
+  * Selection and scroll position preserved across tree rebuilds.
+
+ -- Taurus McLure <taurus@mclure.ru>  Fri, 19 Jun 2026 00:30:00 +0300
+
+virtdeck (1.0.1-1) unstable; urgency=medium
+
+  * Code audit fixes: executor.map workers (snapshots/disks), ClusterTasksWorker leak, freeze detector logging.
+  * i18n: 22 hardcoded Russian strings wrapped in tr(), translations added for 5 languages.
+  * Performance: O(1) dict lookup for nodes_cfg and all_vms (was O(N) linear scan, ~31+7 sites).
+  * QTreeWidgetItemIterator replaces recursion in update_node_statuses.
+  * Filter tables: debounce 200ms + lower-case cache + blockSignals.
+  * Table factory: _make_table consolidates 13 QTableWidget boilerplate blocks.
+  * Storage type explicit in ITEM_KEY_ROLE (was heuristic by dots/slashes).
+  * Column width fix: datacenter_summary reset resize modes before reconfigure.
+  * Removed dead watchdog timer, os.chdir side-effect, dead code comments.
+
+ -- Taurus McLure <taurus@mclure.ru>  Thu, 18 Jun 2026 22:00:00 +0300
+
+virtdeck (1.0.0-1) unstable; urgency=medium
+
+  * v1.0 — Multilingual release (EN, RU, ZH, FR, ES, AR).
+  * Full hardware config editor for running VMs.
+  * Storage monitoring with usage charts.
+  * VM migration, disk resize, snapshot rollback.
+  * PVE firewall, SDN, Ceph, HA, replication management.
+  * Language switcher in status bar.
+
+ -- Taurus McLure <taurus@mclure.ru>  Tue, 09 Jun 2026 23:30:00 +0300
+
+virtdeck (0.1.2-1) unstable; urgency=medium
+
+  * Удалена диагностическая печать из SPICE-консоли.
+  * Первый публичный релиз (v0.1.1 пропущен из-за диагностики).
+
+ -- Taurus McLure <taurus@mclure.ru>  Sun, 07 Jun 2026 20:10:00 +0300
+
+virtdeck (0.1.0-1) unstable; urgency=medium
+
+  * Первый публичный релиз.
+  * Мониторинг кластеров и хостов PVE.
+  * VM/CT power actions.
+  * SPICE консоль.
+  * Лента кластерных задач.
+  * Шифрование конфига мастер-паролем.
+
+ -- Taurus McLure <taurus@mclure.ru>  Sun, 07 Jun 2026 19:30:00 +0300

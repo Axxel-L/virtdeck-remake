@@ -1,0 +1,5 @@
+ruleDirs:
+  - tools/ast-grep/rules
+languageGlobs:
+  python:
+    - "*.py"

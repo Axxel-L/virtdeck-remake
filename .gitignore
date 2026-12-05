@@ -27,6 +27,8 @@ venv/
 .ruff_cache/
 virtdeck.egg-info/
 build/
+dist/
+packaging/repo/dist/
 
 # AI / agent tooling (installed + generated, never committed)
 node_modules/

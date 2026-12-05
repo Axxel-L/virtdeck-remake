@@ -2,67 +2,74 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
-    tags: ['v*']
+    branches: [main]
+    paths-ignore: ['docs/**', '**/*.md', 'LICENSE']
   pull_request:
-    branches: [main, develop]
+    paths-ignore: ['docs/**', '**/*.md', 'LICENSE']
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   lint:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        python-version: ['3.10', '3.11', '3.12', '3.13', '3.14']
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v5
         with:
-          python-version: ${{ matrix.python-version }}
-
-      - name: Install ruff
-        run: pip install ruff
-
-      - name: Ruff check
-        run: ruff check virtdeck
+          python-version: '3.12'
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --extra dev
+      - run: uv run ruff check virtdeck tests tools
 
   tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        python-version: ['3.10', '3.11', '3.12', '3.13', '3.14']
+        python-version: ['3.10', '3.13']
+    env:
+      QT_QPA_PLATFORM: offscreen
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v5
         with:
           python-version: ${{ matrix.python-version }}
-
-      - name: Install project with test dependencies
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install Qt runtime libraries
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq libegl1 libgl1
-          pip install -e .[dev,novnc]
+      - run: uv sync --extra dev
+      - run: uv run pytest -q -n auto
 
-      - name: Run tests
-        env:
-          QT_QPA_PLATFORM: offscreen
-        run: python -m pytest -q
-
-  release-checks:
-    # Documentation/release consistency: install-command versions, CI matrix
-    # vs declared Python support, i18n JSON parity, GPG fingerprint format.
-    # Catching these in CI keeps the release checklist honest (see
-    # docs/RELEASE_PROCESS.md); the site checkout lives outside this repo and
-    # is verified manually with `scripts/check_release.py --site-dir`.
-    runs-on: ubuntu-latest
+  macos-smoke:
+    runs-on: macos-14
+    timeout-minutes: 10
+    env:
+      QT_QPA_PLATFORM: offscreen
     steps:
       - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: '3.13'
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --extra dev
+      - run: uv run python -m virtdeck --smoke
 
-      - name: Run release consistency checks
-        run: python3 scripts/check_release.py
+  release-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check_release.py

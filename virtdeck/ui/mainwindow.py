@@ -108,8 +108,9 @@ def _repo_signature(node_repo, vm_repo, storage_repo):
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, nodes_cfg=None):
+    def __init__(self, nodes_cfg=None, *, smoke: bool = False):
         super().__init__()
+        self._smoke = smoke
         self.setWindowTitle("VirtDeck")
         from .icons import init_icons
         init_icons()
@@ -320,11 +321,13 @@ class MainWindow(QMainWindow):
         # Restore window state: geometry, maximized, last selected item
         self._restore_window_state()
 
-        self.show()
-        self.refresh_data()
-        # Stage 5.1.2 §3.2: surface legacy name conflicts once the window
-        # is up (deferred so the dialog never blocks construction/tests).
-        QTimer.singleShot(0, self._notify_ambiguous)
+        if not smoke:
+            self.show()
+            self.refresh_data()
+        if not smoke:
+            # Stage 5.1.2 §3.2: surface legacy name conflicts once the window
+            # is up (deferred so the dialog never blocks construction/tests).
+            QTimer.singleShot(0, self._notify_ambiguous)
 
         self._toolbar = QToolBar()
         self._toolbar.setMovable(False)
@@ -434,21 +437,25 @@ class MainWindow(QMainWindow):
         self.refresh_timer = QTimer(self)
         self.refresh_timer.setInterval(20000)          # 20 seconds
         self.refresh_timer.timeout.connect(self.soft_refresh)
-        self.refresh_timer.start()
+        if not smoke:
+            self.refresh_timer.start()
 
         # Check for updates 3 seconds after startup
-        QTimer.singleShot(3000, self._check_version)
+        if not smoke:
+            QTimer.singleShot(3000, self._check_version)
 
         # Main thread freeze detector
         self._last_heartbeat = time.time()
         self._heartbeat_timer = QTimer(self)
         self._heartbeat_timer.setInterval(500)
         self._heartbeat_timer.timeout.connect(self._heartbeat)
-        self._heartbeat_timer.start()
+        if not smoke:
+            self._heartbeat_timer.start()
         self._closing = False
         # In offscreen/pytest the event loop stalls — the detector gets
         # noisy and a traceback storm degrades test performance.
-        if (os.environ.get("QT_QPA_PLATFORM") != "offscreen"
+        if (not smoke
+                and os.environ.get("QT_QPA_PLATFORM") != "offscreen"
                 and "PYTEST_CURRENT_TEST" not in os.environ):
             self._freeze_detector = threading.Thread(
                 target=self._detect_freeze, daemon=True, name="freeze-detector")
@@ -458,7 +465,8 @@ class MainWindow(QMainWindow):
         self.tasks_timer = QTimer(self)
         self.tasks_timer.setInterval(60000)            # 60 seconds
         self.tasks_timer.timeout.connect(self.refresh_cluster_tasks)
-        self.tasks_timer.start()
+        if not smoke:
+            self.tasks_timer.start()
 
         # First task load — started from on_worker_finished once all_nodes is filled
         self._cached_tasks = [DomainTask.from_pve(d) for d in load_tasks_cache()]
@@ -2849,7 +2857,9 @@ class MainWindow(QMainWindow):
     # Tray icon
     # ------------------------------------------------------------
     def _init_tray(self):
-        icon = get_icon("app")
+        # Brand mark exception: HeroIcons ships no logo, so the tray keeps
+        # the VirtDeck monogram from virtdeck.ui.brand.
+        icon = brand.make_logo_icon(64)
         if icon is None:
             return
         self._tray = QSystemTrayIcon(icon, self)

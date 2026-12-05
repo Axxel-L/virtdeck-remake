@@ -21,10 +21,12 @@ Start here, then open only what the task needs. Historical material lives in
 | [`DEV_PROCESS.md`](DEV_PROCESS.md) | Workflow, gates, coding rules | writing code |
 | [`AUDIT_PROCESS.md`](AUDIT_PROCESS.md) | Audit methodology | auditing |
 | [`RELEASE_PROCESS.md`](RELEASE_PROCESS.md) | Release checklist | releasing |
+| [`BUILD_MACOS.md`](BUILD_MACOS.md) | macOS `.app` build, signing | packaging / macOS |
+| [`REBUILD_PLAN.md`](REBUILD_PLAN.md) | v2 rebuild decisions and status | planning / scope |
 | [`THEMES.md`](THEMES.md) | Theme plugin API | themes / UI |
 | [`COMPETITORS.md`](COMPETITORS.md) | Competitive landscape | positioning |
 | [`PERF_BASELINE.md`](PERF_BASELINE.md) | Performance baseline | perf work |
-| [`ICON_DESIGN_BRIEF.md`](ICON_DESIGN_BRIEF.md), [`ICON_PACK_SPEC.md`](ICON_PACK_SPEC.md) | Icon design | icons |
+| [`ICON_DESIGN_BRIEF.md`](ICON_DESIGN_BRIEF.md), [`ICON_PACK_SPEC.md`](ICON_PACK_SPEC.md) | Historical icon briefs (superseded by HeroIcons) | icon history |
 | [`connection_troubleshooting.md`](connection_troubleshooting.md) | Connection issues | support |
 | [`bugs.md`](bugs.md) | Work log | bug history |
 | [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) | Licenses | legal |

@@ -1,58 +1,29 @@
 #!/usr/bin/env python3
-"""Release documentation consistency checks.
+"""Release consistency checks for the VirtDeck remake.
 
-Automates the doc-consistency part of docs/RELEASE_PROCESS.md. Only
-"current" surfaces are scanned (README, CI workflow, i18n module) —
-CHANGELOG.md and docs/ are deliberately NOT scanned for versions, since
-release history legitimately mentions old version numbers.
+Stdlib only, so it runs on a bare CI runner (`python3`).
 
-Each check and the concrete mistake it prevents:
+Checks:
+1. versions      pyproject / __init__ / README agree.
+2. ci-matrix     tests cover the Python floor and stay a subset of classifiers.
+3. i18n          translation JSON files are in key parity and complete.
+4. workflows     total workflow LOC < 250; no upstream private infrastructure.
+5. attribution   GPL license, upstream link, HeroIcons MIT notice.
+6. artifacts     macOS spec/icon/docs and the HeroIcons manifest exist.
 
-1. versions        — the README "From source" install command and the
-                     "Latest release" link lagging the package version
-                     (historically: README shipped a 3.0.2 wheel command
-                     after 3.0.3 was released). Also pyproject vs
-                     __init__ version drift.
-2. ci-matrix       — the CI matrix not covering the Python versions the
-                     package claims to support (historically: 3.13/3.14
-                     claimed via requires-python but never tested).
-3. i18n            — translation JSON files drifting out of key parity,
-                     empty translations that silently fall back to
-                     English, the language registry / README language
-                     list drifting from the files on disk.
-4. fingerprint     — a mistyped GPG fingerprint or spacing drift in one
-                     of the places that publish it (README,
-                     RELEASE_PROCESS, release.yml) — after a key rotation
-                     every published copy must stay identical.
-5. --site-dir      — (optional, the site checkout lives outside this
-                     repo, so this cannot run in CI) the website's
-                     install command / version lagging the README, the
-                     PEP 668 note going missing, the fingerprint being
-                     formatted differently from the README.
-
-Usage:
-    python3 scripts/check_release.py
-    python3 scripts/check_release.py --site-dir /path/to/virtdeck-site
-
-Exit code 0 = all checks passed, 1 = at least one failure.
+Exit 0 = all checks passed, 1 = at least one failure.
 """
 
 from __future__ import annotations
 
-import argparse
 import json
 import re
 import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-
-FINGERPRINT = "117DEABD3EA48810B219BA6B401F700FB97DE8B8"
-FINGERPRINT_SOURCES = [
-    "README.md",
-    "docs/RELEASE_PROCESS.md",
-    ".github/workflows/release.yml",
-]
+LOC_BUDGET = 250
+UPSTREAM_MARKERS = ("repo.mclure.ru", "mclure.ru", "117DEABD3EA48810B219BA6B401F700FB97DE8B8")
 
 failures: list[str] = []
 
@@ -70,255 +41,190 @@ def read(relpath: str) -> str:
     return (REPO / relpath).read_text(encoding="utf-8")
 
 
-# ---------------------------------------------------------------- versions
 def check_versions() -> str:
-    """All current install/release references must match the package version."""
     pyproject = read("pyproject.toml")
-    m = re.search(r'^version\s*=\s*"([^"]+)"', pyproject, re.M)
-    if not m:
+    match = re.search(r'^version\s*=\s*"([^"]+)"', pyproject, re.M)
+    if not match:
         fail("pyproject.toml: [project] version not found")
         return "unknown"
-    version = m.group(1)
+    version = match.group(1)
 
-    m = re.search(r'^__version__\s*=\s*"([^"]+)"', read("virtdeck/__init__.py"), re.M)
-    if not m or m.group(1) != version:
-        fail(f"virtdeck/__init__.py __version__ ({m.group(1) if m else 'missing'}) "
-             f"!= pyproject version ({version})")
+    init = read("virtdeck/__init__.py")
+    match = re.search(r'^__version__\s*=\s*"([^"]+)"', init, re.M)
+    if not match or match.group(1) != version:
+        fail(f"virtdeck/__init__.py __version__ "
+             f"({match.group(1) if match else 'missing'}) != pyproject {version}")
     else:
         ok(f"pyproject.toml and __init__.py agree on {version}")
 
     readme = read("README.md")
-    wheels = set(re.findall(r"virtdeck-(\d+\.\d+\.\d+)-py3-none-any\.whl", readme))
-    if wheels != {version}:
-        fail(f"README wheel filename(s) {sorted(wheels)} != current version {version}")
+    documented = set(re.findall(r"\*\*Version (\d+\.\d+\.\d+)\*\*", readme))
+    if documented != {version}:
+        fail(f"README version marker {sorted(documented)} != {version}")
     else:
-        ok(f"README install command references the current wheel {version}")
-
-    latest = set(re.findall(r"Latest release: \[v(\d+\.\d+\.\d+)\]", readme))
-    tags = set(re.findall(r"releases/tag/v(\d+\.\d+\.\d+)", readme))
-    if latest != {version} or tags != {version}:
-        fail(f"README release references (Latest: {sorted(latest)}, "
-             f"tag links: {sorted(tags)}) != current version {version}")
-    else:
-        ok("README 'Latest release' link points at the current version")
+        ok(f"README references the current version {version}")
     return version
 
 
-# --------------------------------------------------------------- ci matrix
 def check_ci_matrix() -> None:
-    """The CI matrix must cover exactly the Python versions the package
-    declares (classifiers + requires-python floor)."""
     pyproject = read("pyproject.toml")
     classifiers = set(re.findall(
         r'"Programming Language :: Python :: (3\.\d+)"', pyproject))
-    m = re.search(r'requires-python\s*=\s*">=(\d+\.\d+)"', pyproject)
-    floor = m.group(1) if m else None
+    match = re.search(r'requires-python\s*=\s*">=(\d+\.\d+)"', pyproject)
+    floor = match.group(1) if match else None
 
     ci = read(".github/workflows/ci.yml")
-    matrices = [set(re.findall(r"'(\d+\.\d+)'", block))
-                for block in re.findall(r"python-version:\s*\[([^\]]*)\]", ci)]
-    if len(matrices) < 2:
-        fail(f"ci.yml: expected 2 python-version matrices (lint, tests), "
-             f"found {len(matrices)}")
+    matrices = [
+        set(re.findall(r"'(\d+\.\d+)'", block))
+        for block in re.findall(r"python-version:\s*\[([^\]]*)\]", ci)
+    ]
+    if not matrices:
+        fail("ci.yml: no python-version matrix found")
         return
-    lint, tests = matrices[0], matrices[1]
-    if lint != tests:
-        fail(f"ci.yml: lint matrix {sorted(lint)} != tests matrix {sorted(tests)}")
     if not classifiers:
-        fail("pyproject.toml: no versioned 'Programming Language :: Python :: 3.X' "
-             "classifiers — CI matrix coverage cannot be validated against claims")
+        fail("pyproject.toml: no versioned Python classifiers")
         return
-    if lint != classifiers:
-        fail(f"ci.yml matrix {sorted(lint)} != declared support {sorted(classifiers)} "
-             f"(classifiers and CI must cover the same versions)")
+
+    for matrix in matrices:
+        if not matrix:
+            fail("ci.yml: empty python-version matrix")
+            continue
+        if matrix != matrices[0]:
+            fail(f"ci.yml: matrices differ: {sorted(matrix)} vs "
+                 f"{sorted(matrices[0])}")
+        if not matrix <= classifiers:
+            fail(f"ci.yml matrix {sorted(matrix)} is not a subset of declared "
+                 f"support {sorted(classifiers)}")
+        if floor and floor not in matrix:
+            fail(f"requires-python floor {floor} is missing from the CI matrix")
+        if matrix == classifiers:
+            fail("ci.yml tests every declared version; keep only edge versions "
+                 f"({sorted(classifiers)}) to stay under the CI budget")
     else:
-        ok(f"CI matrix covers exactly the declared Python support: "
-           f"{sorted(lint)}")
-    if floor and floor not in lint:
-        fail(f"requires-python floor {floor} is missing from the CI matrix")
-    if "release-checks" not in ci:
-        fail("ci.yml: release-checks job is missing")
+        if matrices[0] and floor in matrices[0] and matrices[0] <= classifiers:
+            ok(f"CI edge matrix {sorted(matrices[0])} covers the floor "
+               f"{floor} within declared support")
+
+    for job in ("macos-smoke", "release-checks"):
+        if job not in ci:
+            fail(f"ci.yml: {job} job is missing")
+        else:
+            ok(f"ci.yml: {job} present")
 
 
-# --------------------------------------------------------------------- i18n
-def check_i18n(readme: str) -> None:
-    """Translation JSON files must stay in parity with each other and with
-    the language registry / README."""
+def check_i18n() -> None:
     i18n_dir = REPO / "virtdeck" / "ui" / "i18n"
     json_langs = {p.stem for p in i18n_dir.glob("*.json")}
-
     init = read("virtdeck/ui/i18n/__init__.py")
-    m = re.search(r"_JSON_LANGS\s*=\s*\{([^}]*)\}", init)
-    registry = set(re.findall(r'"(\w+)"', m.group(1))) if m else set()
-    if not m or registry != json_langs:
-        fail(f"i18n/_JSON_LANGS {sorted(registry)} != JSON files on disk "
+
+    match = re.search(r"_JSON_LANGS\s*=\s*\{([^}]*)\}", init)
+    registry = set(re.findall(r'"(\w+)"', match.group(1))) if match else set()
+    if not match or registry != json_langs:
+        fail(f"i18n/_JSON_LANGS {sorted(registry)} != JSON files "
              f"{sorted(json_langs)}")
     else:
-        ok(f"i18n: _JSON_LANGS matches the {len(json_langs)} JSON files on disk")
+        ok(f"i18n: _JSON_LANGS matches the {len(json_langs)} JSON files")
 
-    m = re.search(r"_SUPPORTED_LANGUAGES\s*=\s*\{(.*?)\}", init, re.S)
-    supported = set(re.findall(r'"(\w+)":', m.group(1))) if m else set()
-    if not m or supported != {"en"} | json_langs:
-        fail(f"i18n/_SUPPORTED_LANGUAGES {sorted(supported)} != "
-             f"{{en}} + JSON files {sorted({'en'} | json_langs)}")
+    match = re.search(r"_SUPPORTED_LANGUAGES\s*=\s*\{(.*?)\}", init, re.S)
+    supported = set(re.findall(r'"(\w+)":', match.group(1))) if match else set()
+    if not match or supported != {"en"} | json_langs:
+        fail(f"i18n/_SUPPORTED_LANGUAGES {sorted(supported)} != en + JSON files")
     else:
         ok("i18n: _SUPPORTED_LANGUAGES covers en + every shipped JSON")
 
     keysets: dict[str, set] = {}
-    for path in i18n_dir.glob("*.json"):
+    for path in sorted(i18n_dir.glob("*.json")):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-        except Exception as e:
-            fail(f"i18n/{path.name}: not valid JSON: {e}")
+        except Exception as exc:  # noqa: BLE001 - report any parse failure
+            fail(f"i18n/{path.name}: not valid JSON: {exc}")
             continue
         keysets[path.stem] = set(data)
         empty = [k for k, v in data.items() if not str(v).strip()]
         if empty:
-            fail(f"i18n/{path.name}: empty translations (silent English "
-                 f"fallback): {', '.join(sorted(empty)[:5])}"
-                 + (" ..." if len(empty) > 5 else ""))
+            fail(f"i18n/{path.name}: empty translations: {sorted(empty)[:5]}")
     if keysets:
-        base_lang = "ru"
-        ref = keysets.get(base_lang) or next(iter(keysets.values()))
-        for lang, keys in sorted(keysets.items()):
-            if keys == ref:
-                continue
-            missing = sorted(ref - keys)[:5]
-            extra = sorted(keys - ref)[:5]
-            fail(f"i18n parity broken: {lang} vs {base_lang} — "
-                 f"missing: {missing}, extra: {extra}")
-        if all(k == ref for k in keysets.values()):
-            ok(f"i18n: {len(keysets)} JSON files in key parity "
+        ref = keysets.get("ru") or next(iter(keysets.values()))
+        broken = [lang for lang, keys in keysets.items() if keys != ref]
+        if broken:
+            for lang in broken:
+                missing = sorted(ref - keysets[lang])[:5]
+                extra = sorted(keysets[lang] - ref)[:5]
+                fail(f"i18n parity: {lang} vs ru — missing {missing}, "
+                     f"extra {extra}")
+        else:
+            ok(f"i18n: {len(keysets)} JSON files in parity "
                f"({len(ref)} keys each)")
 
-    m = re.search(r"## Language switching\n(.*?)(?=\n## )", readme, re.S)
-    if not m:
-        fail("README: '## Language switching' section not found")
-        return
-    documented = set(re.findall(r"^- .+?\((\w{2,3})\)\s*$", m.group(1), re.M))
-    if documented != supported:
-        fail(f"README 'Supported languages' list {sorted(documented)} != "
-             f"_SUPPORTED_LANGUAGES {sorted(supported)}")
+
+def check_workflows() -> None:
+    workflow_dir = REPO / ".github" / "workflows"
+    files = sorted(workflow_dir.glob("*.yml"))
+    loc = sum(len(p.read_text(encoding="utf-8").splitlines()) for p in files)
+    if loc >= LOC_BUDGET:
+        fail(f"workflows: {loc} LOC >= budget {LOC_BUDGET}")
     else:
-        ok("README language list matches the i18n registry")
+        ok(f"workflows: {loc} LOC < budget {LOC_BUDGET} ({len(files)} files)")
 
-
-# -------------------------------------------------------------- fingerprint
-def check_fingerprint() -> None:
-    """Every published fingerprint copy must be the canonical value; the
-    display form must use single spaces (the old double space at the gpg
-    two-line join is exactly the drift this catches)."""
-    display_re = re.compile(r"[0-9A-F]{4}(?:[ \t]+[0-9A-F]{4}){9}")
-    machine_re = re.compile(r"(?<![0-9A-F])[0-9A-F]{40}(?![0-9A-F])")
-    for rel in FINGERPRINT_SOURCES:
-        text = read(rel)
-        hits = 0
-        for match in display_re.finditer(text):
-            hits += 1
-            groups = match.group(0).split()
-            if "".join(groups) != FINGERPRINT:
-                fail(f"{rel}: fingerprint value {match.group(0)!r} does not match "
-                     f"the canonical {FINGERPRINT}")
-            elif any(sep != " " or len(sep) != 1 for sep in
-                     re.findall(r"[ \t]+", match.group(0))):
-                fail(f"{rel}: fingerprint formatting {match.group(0)!r} — "
-                     f"expected single spaces between groups")
-        for match in machine_re.finditer(text):
-            hits += 1
-            if match.group(0) != FINGERPRINT:
-                fail(f"{rel}: machine-form fingerprint {match.group(0)} does not "
-                     f"match the canonical value")
-        if hits == 0:
-            fail(f"{rel}: fingerprint not found at all (it must stay published)")
-        else:
-            ok(f"{rel}: fingerprint published and canonical ({hits} occurrence(s))")
-
-
-# --------------------------------------------------------------------- site
-def check_site(site_dir: Path, version: str) -> None:
-    """Optional: verify the website checkout against the README install
-    instructions. The site lives in a separate repo, so CI cannot run this;
-    it is a manual/CI-local step documented in RELEASE_PROCESS.md."""
-    index_path = site_dir / "public" / "index.html"
-    if not index_path.is_file():
-        fail(f"--site-dir: {index_path} not found (expected <site>/public/index.html)")
-        return
-    html = index_path.read_text(encoding="utf-8").replace("&#160;", " ")
-
-    site_wheels = set(re.findall(r"virtdeck-(\d+\.\d+\.\d+)-py3-none-any\.whl", html))
-    site_tags = set(re.findall(r"releases/download/v(\d+\.\d+\.\d+)/", html))
-    if site_wheels != {version} or site_tags != {version}:
-        fail(f"site references (wheels {sorted(site_wheels)}, "
-             f"assets {sorted(site_tags)}) != current version {version} — "
-             f"run the site's update-version.sh")
+    combined = "\n".join(p.read_text(encoding="utf-8") for p in files)
+    for marker in UPSTREAM_MARKERS:
+        if marker in combined:
+            fail(f"workflows: upstream private infrastructure reference {marker!r}")
+    if "repo-packages" in combined:
+        fail("workflows: repo-packages must not be a CI workflow")
+    if not (workflow_dir / "docs.yml").is_file():
+        fail("workflows: docs.yml is missing (docs-only path needs its own job)")
     else:
-        ok(f"site download links reference the current version {version}")
+        ok("workflows: no upstream infrastructure references")
 
-    # The pip command must stay token-identical to the README's (line
-    # continuation and wrapping differences are normalized away).
-    def pip_tokens(text: str) -> list[str] | None:
-        # site: <pre id="pre-src">…</pre>; README: the fenced block under
-        # "### From source". Comments are dropped, backslash continuations
-        # are joined, then the single "pip install …" line is extracted.
-        m = re.search(r'<pre id="pre-src">(.*?)</pre>', text, re.S)
-        if not m:
-            m = re.search(r"### From source.*?```bash\n(.*?)```", text, re.S)
-        if not m:
-            return None
-        chunk = re.sub(r"(?m)^\s*#.*$", "", m.group(1))
-        chunk = re.sub(r"\\\s*\n\s*", " ", chunk)
-        m = re.search(r"pip install (.+)", chunk)
-        return sorted(m.group(1).split()) if m else None
 
-    readme_cmd = pip_tokens(read("README.md"))
-    site_cmd = pip_tokens(html)
-    if not readme_cmd or not site_cmd:
-        fail("could not extract the 'pip install' command from README and/or "
-             "site pre-src for comparison")
-    elif readme_cmd != site_cmd:
-        fail(f"site 'pip install' command drifted from README:\n"
-             f"      README: {' '.join(readme_cmd)}\n"
-             f"      site:   {' '.join(site_cmd)}")
+def check_attribution() -> None:
+    readme = read("README.md")
+    if "mcluremail/virtdeck" not in readme:
+        fail("README.md: upstream attribution link is missing")
     else:
-        ok("site 'pip install' command is token-identical to the README's")
-
-    if "PEP 668" not in html:
-        fail("site 'From source' block has no PEP 668 note (the README's "
-             "warning about protected system Python must be mirrored)")
+        ok("README.md: upstream attribution present")
+    license_text = read("LICENSE")
+    if "GNU GENERAL PUBLIC LICENSE" not in license_text or "Version 3" not in license_text:
+        fail("LICENSE: GPL-3.0 text missing")
     else:
-        ok("site carries the PEP 668 note")
+        ok("LICENSE: GPL-3.0 present")
+    notices = read("docs/THIRD-PARTY-NOTICES.md")
+    if "HeroIcons" not in notices or "MIT" not in notices:
+        fail("docs/THIRD-PARTY-NOTICES.md: HeroIcons MIT notice missing")
+    else:
+        ok("docs/THIRD-PARTY-NOTICES.md: HeroIcons MIT notice present")
 
-    display = re.findall(r"[0-9A-F]{4}(?:[ \t]+[0-9A-F]{4}){9}", html)
-    if not display:
-        fail("site: fingerprint not found in index.html")
-    for match in display:
-        if "".join(match.split()) != FINGERPRINT:
-            fail(f"site: fingerprint value mismatch: {match!r}")
-        elif not re.fullmatch(r"[0-9A-F]{4}(?: [0-9A-F]{4}){9}", match):
-            fail(f"site: fingerprint formatting drift: {match!r} "
-                 f"(expected single spaces)")
-    if display and all(
-        "".join(match.split()) == FINGERPRINT
-        and re.fullmatch(r"[0-9A-F]{4}(?: [0-9A-F]{4}){9}", match)
-        for match in display
-    ):
-        ok("site fingerprint matches the canonical single-space form")
+
+def check_artifacts() -> None:
+    required = [
+        "packaging/virtdeck-macos.spec",
+        "packaging/virtdeck.icns",
+        "docs/BUILD_MACOS.md",
+        "docs/REBUILD_PLAN.md",
+        "virtdeck/ui/icons/heroicons/manifest.json",
+    ]
+    for rel in required:
+        if not (REPO / rel).is_file():
+            fail(f"missing build/release artifact: {rel}")
+    if all((REPO / rel).is_file() for rel in required):
+        ok("macOS build inputs, docs, and the HeroIcons manifest exist")
+
+    manifest = json.loads(read("virtdeck/ui/icons/heroicons/manifest.json"))
+    if manifest.get("license") != "MIT" or not manifest.get("version"):
+        fail("HeroIcons manifest: version/license missing")
+    else:
+        ok(f"HeroIcons manifest records v{manifest['version']} (MIT)")
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument(
-        "--site-dir", type=Path, default=None,
-        help="optional virtdeck-site checkout to verify against the README")
-    args = parser.parse_args()
-
-    version = check_versions()
-    readme = read("README.md")
+    print(f"Release checks in {REPO}\n")
+    check_versions()
     check_ci_matrix()
-    check_i18n(readme)
-    check_fingerprint()
-    if args.site_dir:
-        check_site(args.site_dir, version)
+    check_i18n()
+    check_workflows()
+    check_attribution()
+    check_artifacts()
 
     print()
     if failures:

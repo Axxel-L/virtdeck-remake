@@ -55,14 +55,18 @@ def _base_dir():
 
 
 def _config_dir():
-    if sys.platform == "win32":
+    # An explicit XDG_CONFIG_HOME wins everywhere so tests and portable
+    # installs stay isolated; otherwise use the platform's native location.
+    xdg = os.environ.get("XDG_CONFIG_HOME")
+    if xdg:
+        base = xdg
+    elif sys.platform == "win32":
         base = os.environ.get("APPDATA", os.path.expanduser("~"))
     elif sys.platform == "darwin":
         home = os.path.expanduser("~")
         base = os.path.join(home, "Library", "Application Support")
     else:
-        xdg = os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config"))
-        base = xdg
+        base = os.path.expanduser("~/.config")
     if not os.path.isabs(base):
         base = os.path.join(os.path.expanduser("~"), base)
     _migrate_legacy_dir(base)

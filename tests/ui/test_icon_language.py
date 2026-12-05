@@ -1,32 +1,18 @@
-"""Д5/S2: the icon color layer as brand — one shape language in every theme.
+"""HeroIcons color layer: every theme tints the same shape language.
 
-The builtin SVG set (~50 icons) is token-driven: object bodies use the
-ICON_BRAND family, actions use ICON_OK/ICON_ERR/ICON_WARN, pools use
-ICON_POOL. The colors come from the active theme's ICON_* tokens, so a
-theme CAN mute the layer — but every builtin ships the same brand hues,
-and switching the theme no longer changes the graphic language.
+The icon art is now HeroIcons (monochrome ``currentColor``); the color comes
+from the theme's ``ICON_FG`` / ``ACCENT`` tokens. The ``ICON_*`` tokens stay
+part of the theme contract (themes may still recolor them), but the renderer
+does not depend on the old branded layer.
 """
-import re
 
-import pytest
+from __future__ import annotations
 
 from virtdeck.ui import icons
-from virtdeck.ui.theme import load_theme
+from virtdeck.ui.theme import Color, load_theme
 
-ICON_TOKENS = ("ICON_BRAND", "ICON_BRAND_DEEP", "ICON_BRAND_SOFT",
+ICON_TOKENS = ("ICON_FG", "ICON_BRAND", "ICON_BRAND_DEEP", "ICON_BRAND_SOFT",
                "ICON_OK", "ICON_ERR", "ICON_WARN", "ICON_POOL")
-
-# The brand hues shipped by every builtin theme (Д5: the layer is a brand
-# — it does not drift from theme to theme).
-BRAND = {
-    "ICON_BRAND": "#3d8bfd",
-    "ICON_BRAND_DEEP": "#2563eb",
-    "ICON_BRAND_SOFT": "#93c5fd",
-    "ICON_OK": "#22c55e",
-    "ICON_ERR": "#ef4444",
-    "ICON_WARN": "#f59e0b",
-    "ICON_POOL": "#8b5cf6",
-}
 
 
 def _tokens(theme_id):
@@ -40,79 +26,39 @@ def test_every_builtin_theme_defines_the_icon_layer():
                 "system"):
         tokens = _tokens(tid)
         for name in ICON_TOKENS:
-            assert tokens[name] == BRAND[name], (tid, name)
+            assert name in tokens, (tid, name)
 
 
-def test_light_defaults_match_the_brand_layer():
-    from virtdeck.ui import theme
-
-    for name, value in BRAND.items():
-        assert getattr(theme.Color, name) == value, name
-
-
-def test_semantic_mapping_of_actions_and_objects():
-    """Objects are the brand family, actions speak the status language."""
-    used = lambda n: set(re.findall(r"\{(\w+)\}", icons._BUILTINS[n]))
-
-    assert used("vm") == {"brand", "deep"}
-    assert used("storage") == {"brand", "deep"}
-    assert used("cluster") == {"brand", "deep"}
-    assert "ok" in used("host")            # health LED
-    assert used("pool") == {"pool"}
-    assert used("start") == {"ok"}
-    assert used("resume") == {"brand", "deep"}   # play-in-circle, brand blue
-    assert "err" in used("stop")
-    assert used("shutdown") == {"warn"}
-    assert "err" in used("reset")
-
-
-def test_no_unfilled_placeholders_in_any_theme(qapp):
-    """_fmt resolves every placeholder; a foreign/unknown one is a bug."""
+def test_default_icons_follow_the_theme_foreground(qapp):
     try:
-        for tid in ("light", "breeze", "breeze_dark", "oxygen", "graphite"):
-            load_theme(tid, persist=False)
-            icons.reset_icons()
-            for name, tmpl in icons._BUILTINS.items():
-                formatted = icons._fmt(tmpl)
-                leftover = re.findall(r"\{(\w+)\}", formatted)
-                assert not leftover, (tid, name, leftover)
+        load_theme("light", persist=False)
+        light = icons.icon("host")
+        light_color = Color.ICON_FG
+        load_theme("graphite", persist=False)
+        assert Color.ICON_FG != light_color
+        assert icons.icon("host").cacheKey() != light.cacheKey()
     finally:
         load_theme("light", persist=False)
         icons.reset_icons()
 
 
-def test_neutral_parts_follow_the_theme_icon_fg(qapp):
-    """{c}/{c2} parts stay theme-addressable (usb plug, spinner) while the
-    brand layer stays fixed — recoloring proves both mechanisms work."""
+def test_selected_icons_use_the_accent_color(qapp):
     try:
         load_theme("light", persist=False)
-        light_usb = icons._fmt(icons._BUILTINS["usb"])
-        load_theme("graphite", persist=False)
-        graphite_usb = icons._fmt(icons._BUILTINS["usb"])
-        assert light_usb != graphite_usb
-        # the brand hues are identical — only the neutral strokes moved
-        assert "#3d8bfd" in graphite_usb.lower()
+        selected = icons.icon("cluster", selected=True)
+        accent = icons.icon("cluster", variant="solid", color=Color.ACCENT)
+        assert selected.cacheKey() == accent.cacheKey()
     finally:
-        load_theme("light", persist=False)
+        icons.reset_icons()
 
 
-def test_icons_recache_on_theme_change(qapp):
-    """The reset_icons() contract: the cache is rebuilt from the active
-    theme's tokens (load_theme does this — verify the observable)."""
+def test_theme_overrides_are_fallbacks_only(qapp):
+    assert not icons._THEME_ICONS
+    icons.set_theme_icons({"host": '<svg viewBox="0 0 24 24">'
+                                   '<path d="M0 0h24v24H0z" fill="currentColor"/>'
+                                   '</svg>'})
     try:
-        load_theme("graphite", persist=False)
-        assert icons._icons is None
-        icons.get_icon("vm")
-        assert icons._icons and "vm" in icons._icons
+        assert not icons.icon("host").isNull()
     finally:
-        load_theme("light", persist=False)
-
-
-@pytest.mark.parametrize("name", ["vm", "host", "pool", "start", "app"])
-def test_svgs_render(qtbot, name):
-    from PySide6.QtCore import QSize
-
-    icon = icons.get_icon(name)
-    assert not icon.isNull(), name
-    assert icon.availableSizes(), name
-    assert QSize(24, 24) in icon.availableSizes() or name == "app"
+        icons.set_theme_icons(None)
+        icons.reset_icons()

@@ -311,25 +311,24 @@ class TestBuiltinThemePlugins:
         assert style.pixelMetric(QStyle.PM_IconViewIconSize) == 24
         assert style.pixelMetric(QStyle.PM_TabBarIconSize) == 24
 
-    def test_icon_layer_is_token_driven(self):
-        """Д5/S2: one shape language — every builtin icon is token-driven,
-        24px-native (except the branded 'app'), no unfilled placeholders."""
-        import re
+    def test_icon_manifest_covers_every_icon_name(self):
+        """HeroIcons migration: one vendored SVG per semantic name."""
+        import json
+        from pathlib import Path
 
         from virtdeck.ui import icons
 
-        known = {"brand", "deep", "soft", "ok", "err", "warn", "pool",
-                 "c", "c2", "b"}
-        for name, svg in icons._BUILTINS.items():
-            used = set(re.findall(r"\{(\w+)\}", svg))
-            assert used, name                     # every icon is token-driven
-            assert used <= known, (name, used - known)
-            if name != "app":
-                assert 'viewBox="0 0 24 24"' in svg, name
+        root = Path(icons.__file__).parent / "icons" / "heroicons"
+        manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+        for name in icons.IconName:
+            assert name.value in manifest["icons"], name.value
+            for variant in icons.VARIANTS:
+                hero = manifest["icons"][name.value][variant]
+                assert (root / variant / f"{hero}.svg").is_file(), \
+                    (name.value, variant)
 
     def test_icons_render_in_every_theme(self, qtbot):
-        """The builtin color-layer set renders non-null in every theme
-        (no SVG overrides needed since Д5/S2)."""
+        """Every semantic HeroIcon renders non-null in every theme."""
         from virtdeck.plugins import default_registry
         from virtdeck.ui import icons
 
@@ -338,10 +337,10 @@ class TestBuiltinThemePlugins:
                 load_theme(theme_id, persist=False)
                 icons.reset_icons()
                 assert not icons._THEME_ICONS
-                for name in icons._BUILTINS:
-                    icon = icons.get_icon(name)
+                for name in icons.IconName:
+                    icon = icons.get_icon(name.value)
                     assert icon is not None and not icon.isNull(), \
-                        (theme_id, name)
+                        (theme_id, name.value)
         finally:
             load_theme("light", persist=False)
             icons.reset_icons()
@@ -485,10 +484,11 @@ class TestBuiltinThemePlugins:
         from virtdeck.ui.icons import _dot_geometry
 
         cx, r = _dot_geometry('<svg viewBox="0 0 16 16">')
-        assert (cx, r) == (12.5, 3.5)
+        assert cx == pytest.approx(12.667, abs=0.01)
+        assert r == pytest.approx(3.0)
         cx, r = _dot_geometry('<svg viewBox="0 0 24 24">')
-        assert r == pytest.approx(5.25)
-        assert cx == pytest.approx(18.75)
+        assert r == pytest.approx(4.5)
+        assert cx == pytest.approx(19.0)
 
     def test_combo_lists_all_builtin_themes(self, main_window):
         combo = main_window._theme_combo

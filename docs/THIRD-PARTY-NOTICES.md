@@ -23,6 +23,18 @@ software listed below. Each component remains under its own license.
 - Files: `virtdeck/ui/console/novnc/vendor/pako/`
 - License: MIT.
 
+### HeroIcons v2.2.0 (vendored)
+
+- Source: https://github.com/tailwindlabs/heroicons
+- Files: `virtdeck/ui/icons/heroicons/` (`outline/`, `solid/`, `mini/`,
+  `manifest.json`).
+- License: MIT. Copyright (c) Tailwind Labs, Inc.
+- Modifications: only the color token of the vendored SVGs is normalized
+  from `#0F172A` to `currentColor`; path data is unchanged. The build does
+  not download icons at runtime.
+- The VirtDeck logo/monogram in `virtdeck/ui/brand_assets/` is an original
+  work for this project and is not part of HeroIcons.
+
 ## Design references
 
 ### KDE color schemes (Breeze, Oxygen)
@@ -34,9 +46,10 @@ software listed below. Each component remains under its own license.
 - What is used: individual color values (hex constants) as reference
   data for the built-in theme plugins in `virtdeck/plugins/_themes.py`.
   No KDE files are vendored or redistributed with this project.
-- The SVG icons shipped with VirtDeck (including the Breeze-style
-  24px set) are original works drawn for this project; no icon path
-  data from breeze-icons (LGPL-2.1) or any other icon set is copied.
+- The UI icon set is HeroIcons (MIT, see above). No icon path data from
+  breeze-icons (LGPL-2.1) is copied. The VirtDeck brand mark/lockup and the
+  small QSS chrome SVGs (check boxes, spin arrows) are original works for
+  this project.
 
 ## Trademark notice
 

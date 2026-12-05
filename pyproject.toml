@@ -17,6 +17,8 @@ classifiers = [
     "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
     "Operating System :: POSIX :: Linux",
     "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS",
+    "Operating System :: MacOS :: MacOS X",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
@@ -51,11 +53,20 @@ dependencies = [
 # Built-in noVNC console (WS bridge). Without it the app runs fine,
 # the console shows a clear "module not installed" hint.
 novnc = ["websockets>=14.0"]
-dev = ["pytest>=8.0", "pytest-qt>=4.4", "pytest-xdist>=3.6"]
+dev = [
+    "pytest>=8.0",
+    "pytest-qt>=4.4",
+    "pytest-xdist>=3.6",
+    "ruff>=0.6",
+]
+# Desktop bundles are built with PyInstaller in CI; keep it out of the
+# runtime dependency set so an editable install stays light.
+packaging = ["pyinstaller>=6.10"]
 
 [project.urls]
-"Homepage" = "https://github.com/mcluremail/virtdeck"
-"Bug Tracker" = "https://github.com/mcluremail/virtdeck/issues"
+"Homepage" = "https://github.com/Axxel-L/virtdeck-remake"
+"Upstream" = "https://github.com/mcluremail/virtdeck"
+"Bug Tracker" = "https://github.com/Axxel-L/virtdeck-remake/issues"
 
 [project.scripts]
 virtdeck = "virtdeck.main:main"
@@ -64,9 +75,16 @@ virtdeck = "virtdeck.main:main"
 include = ["virtdeck*"]
 
 [tool.setuptools.package-data]
+"virtdeck.ui" = [
+    "*.svg",
+    "icons/heroicons/*.json",
+    "icons/heroicons/outline/*.svg",
+    "icons/heroicons/solid/*.svg",
+    "icons/heroicons/mini/*.svg",
+]
+"virtdeck.ui.brand_assets" = ["*.svg"]
 "virtdeck.ui.i18n" = ["*.json"]
 "virtdeck.ui.console" = ["novnc/**/*.js", "novnc/LICENSE.txt"]
-"virtdeck.ui.icons_pack" = ["*.json", "light/*.svg", "dark/*.svg"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

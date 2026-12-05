@@ -1,0 +1,313 @@
+{
+  "_comment": "Semantic VirtDeck name -> HeroIcons basename. All variants resolve to the same art; the renderer tints currentColor.",
+  "version": "2.2.0",
+  "source": "https://github.com/tailwindlabs/heroicons",
+  "license": "MIT",
+  "icons": {
+    "host": {
+      "outline": "server",
+      "solid": "server",
+      "mini": "server"
+    },
+    "node": {
+      "outline": "server",
+      "solid": "server",
+      "mini": "server"
+    },
+    "vm": {
+      "outline": "computer-desktop",
+      "solid": "computer-desktop",
+      "mini": "computer-desktop"
+    },
+    "ct": {
+      "outline": "computer-desktop",
+      "solid": "computer-desktop",
+      "mini": "computer-desktop"
+    },
+    "container": {
+      "outline": "computer-desktop",
+      "solid": "computer-desktop",
+      "mini": "computer-desktop"
+    },
+    "cluster": {
+      "outline": "rectangle-group",
+      "solid": "rectangle-group",
+      "mini": "rectangle-group"
+    },
+    "pool": {
+      "outline": "folder",
+      "solid": "folder",
+      "mini": "folder"
+    },
+    "folder": {
+      "outline": "folder",
+      "solid": "folder",
+      "mini": "folder"
+    },
+    "storage": {
+      "outline": "circle-stack",
+      "solid": "circle-stack",
+      "mini": "circle-stack"
+    },
+    "disk": {
+      "outline": "circle-stack",
+      "solid": "circle-stack",
+      "mini": "circle-stack"
+    },
+    "datastore": {
+      "outline": "circle-stack",
+      "solid": "circle-stack",
+      "mini": "circle-stack"
+    },
+    "backup": {
+      "outline": "archive-box",
+      "solid": "archive-box",
+      "mini": "archive-box"
+    },
+    "iso": {
+      "outline": "document-arrow-down",
+      "solid": "document-arrow-down",
+      "mini": "document-arrow-down"
+    },
+    "template": {
+      "outline": "document-duplicate",
+      "solid": "document-duplicate",
+      "mini": "document-duplicate"
+    },
+    "clone": {
+      "outline": "document-duplicate",
+      "solid": "document-duplicate",
+      "mini": "document-duplicate"
+    },
+    "network": {
+      "outline": "globe-alt",
+      "solid": "globe-alt",
+      "mini": "globe-alt"
+    },
+    "snapshot": {
+      "outline": "camera",
+      "solid": "camera",
+      "mini": "camera"
+    },
+    "monitor": {
+      "outline": "chart-bar",
+      "solid": "chart-bar",
+      "mini": "chart-bar"
+    },
+    "metrics": {
+      "outline": "chart-bar",
+      "solid": "chart-bar",
+      "mini": "chart-bar"
+    },
+    "console": {
+      "outline": "command-line",
+      "solid": "command-line",
+      "mini": "command-line"
+    },
+    "ha": {
+      "outline": "shield-check",
+      "solid": "shield-check",
+      "mini": "shield-check"
+    },
+    "tpm": {
+      "outline": "shield-check",
+      "solid": "shield-check",
+      "mini": "shield-check"
+    },
+    "about": {
+      "outline": "information-circle",
+      "solid": "information-circle",
+      "mini": "information-circle"
+    },
+    "options": {
+      "outline": "cog-6-tooth",
+      "solid": "cog-6-tooth",
+      "mini": "cog-6-tooth"
+    },
+    "settings": {
+      "outline": "cog-6-tooth",
+      "solid": "cog-6-tooth",
+      "mini": "cog-6-tooth"
+    },
+    "history": {
+      "outline": "clock",
+      "solid": "clock",
+      "mini": "clock"
+    },
+    "token": {
+      "outline": "key",
+      "solid": "key",
+      "mini": "key"
+    },
+    "key": {
+      "outline": "key",
+      "solid": "key",
+      "mini": "key"
+    },
+    "refresh": {
+      "outline": "arrow-path",
+      "solid": "arrow-path",
+      "mini": "arrow-path"
+    },
+    "start": {
+      "outline": "play",
+      "solid": "play",
+      "mini": "play"
+    },
+    "stop": {
+      "outline": "stop",
+      "solid": "stop",
+      "mini": "stop"
+    },
+    "shutdown": {
+      "outline": "power",
+      "solid": "power",
+      "mini": "power"
+    },
+    "reboot": {
+      "outline": "arrow-path-rounded-square",
+      "solid": "arrow-path-rounded-square",
+      "mini": "arrow-path-rounded-square"
+    },
+    "reset": {
+      "outline": "arrow-uturn-left",
+      "solid": "arrow-uturn-left",
+      "mini": "arrow-uturn-left"
+    },
+    "resume": {
+      "outline": "play-circle",
+      "solid": "play-circle",
+      "mini": "play-circle"
+    },
+    "add": {
+      "outline": "plus",
+      "solid": "plus",
+      "mini": "plus"
+    },
+    "remove": {
+      "outline": "minus",
+      "solid": "minus",
+      "mini": "minus"
+    },
+    "upload": {
+      "outline": "arrow-up-tray",
+      "solid": "arrow-up-tray",
+      "mini": "arrow-up-tray"
+    },
+    "download": {
+      "outline": "arrow-down-tray",
+      "solid": "arrow-down-tray",
+      "mini": "arrow-down-tray"
+    },
+    "export": {
+      "outline": "arrow-up-on-square",
+      "solid": "arrow-up-on-square",
+      "mini": "arrow-up-on-square"
+    },
+    "import": {
+      "outline": "arrow-down-on-square",
+      "solid": "arrow-down-on-square",
+      "mini": "arrow-down-on-square"
+    },
+    "expand": {
+      "outline": "chevron-down",
+      "solid": "chevron-down",
+      "mini": "chevron-down"
+    },
+    "collapse": {
+      "outline": "chevron-up",
+      "solid": "chevron-up",
+      "mini": "chevron-up"
+    },
+    "migrate": {
+      "outline": "arrows-right-left",
+      "solid": "arrows-right-left",
+      "mini": "arrows-right-left"
+    },
+    "search": {
+      "outline": "magnifying-glass",
+      "solid": "magnifying-glass",
+      "mini": "magnifying-glass"
+    },
+    "usb": {
+      "outline": "bolt",
+      "solid": "bolt",
+      "mini": "bolt"
+    },
+    "pci": {
+      "outline": "cpu-chip",
+      "solid": "cpu-chip",
+      "mini": "cpu-chip"
+    },
+    "hardware": {
+      "outline": "cpu-chip",
+      "solid": "cpu-chip",
+      "mini": "cpu-chip"
+    },
+    "serial": {
+      "outline": "signal",
+      "solid": "signal",
+      "mini": "signal"
+    },
+    "services": {
+      "outline": "wrench-screwdriver",
+      "solid": "wrench-screwdriver",
+      "mini": "wrench-screwdriver"
+    },
+    "user": {
+      "outline": "user",
+      "solid": "user",
+      "mini": "user"
+    },
+    "group": {
+      "outline": "user-group",
+      "solid": "user-group",
+      "mini": "user-group"
+    },
+    "role": {
+      "outline": "identification",
+      "solid": "identification",
+      "mini": "identification"
+    },
+    "acl": {
+      "outline": "lock-closed",
+      "solid": "lock-closed",
+      "mini": "lock-closed"
+    },
+    "lock": {
+      "outline": "lock-closed",
+      "solid": "lock-closed",
+      "mini": "lock-closed"
+    },
+    "unlock": {
+      "outline": "lock-open",
+      "solid": "lock-open",
+      "mini": "lock-open"
+    },
+    "theme": {
+      "outline": "swatch",
+      "solid": "swatch",
+      "mini": "swatch"
+    },
+    "language": {
+      "outline": "language",
+      "solid": "language",
+      "mini": "language"
+    },
+    "notifications": {
+      "outline": "bell",
+      "solid": "bell",
+      "mini": "bell"
+    },
+    "restore": {
+      "outline": "archive-box-arrow-down",
+      "solid": "archive-box-arrow-down",
+      "mini": "archive-box-arrow-down"
+    },
+    "pbs": {
+      "outline": "server-stack",
+      "solid": "server-stack",
+      "mini": "server-stack"
+    }
+  }
+}

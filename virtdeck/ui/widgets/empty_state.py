@@ -33,56 +33,91 @@ _B = CONTROL_ICON_SIZE
 
 
 class EmptyState(QWidget):
-    """Icon + title + hint + optional action button (Д6)."""
+    """Icon + title + hint + optional action button (Д6).
+
+    ``inline`` is the compact one-line variant for short docks (tasks):
+    a 24px icon beside the text instead of the full halo block.
+    """
 
     def __init__(self, icon_name, title, hint="",
-                 action_text=None, on_action=None, parent=None):
+                 action_text=None, on_action=None, parent=None,
+                 inline=False):
         super().__init__(parent)
         self._icon_name = icon_name
         self._title = title
+        self._inline = inline
+        self._icon_px = _B if inline else _B * 3
+        self._icon_lbl = QLabel()
+        self._icon_lbl.setObjectName(
+            "emptyStateIconInline" if inline else "emptyStateIcon")
+        self._icon_lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._action_btn = None
 
-        lay = QVBoxLayout(self)
-        lay.setContentsMargins(_B * 3, _B * 3,
-                               _B * 3, _B * 3)
-        lay.setSpacing(_B)
-
-        icon_lbl = QLabel()
-        icon_lbl.setObjectName("emptyStateIcon")
-        pm = get_pixmap(icon_name, _B * 3)
-        if not pm.isNull():
-            icon_lbl.setPixmap(pm)
-        icon_lbl.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-        lay.addWidget(icon_lbl)
+        if inline:
+            lay = QHBoxLayout(self)
+            lay.setContentsMargins(_B // 2, _B // 4, _B // 2, _B // 4)
+            lay.setSpacing(_B // 3)
+            self._icon_lbl.setFixedSize(_B, _B)
+            lay.addWidget(self._icon_lbl, 0, Qt.AlignmentFlag.AlignTop)
+            text_col = QVBoxLayout()
+            text_col.setContentsMargins(0, 0, 0, 0)
+            text_col.setSpacing(2)
+        else:
+            lay = QVBoxLayout(self)
+            lay.setContentsMargins(_B, _B, _B, _B)
+            lay.setSpacing(_B // 2)
+            lay.addStretch(1)
+            # A fixed halo keeps the icon from stretching into a full-width
+            # bar when the empty state fills the panel (Apple material chip).
+            self._icon_lbl.setFixedSize(_B * 3 + _B, _B * 3 + _B)
+            lay.addWidget(self._icon_lbl, 0, Qt.AlignmentFlag.AlignHCenter)
+            text_col = lay
 
         self._title_lbl = QLabel(title)
         self._title_lbl.setObjectName("emptyStateTitle")
-        self._title_lbl.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        self._title_lbl.setAlignment(
+            Qt.AlignmentFlag.AlignLeft if inline else Qt.AlignmentFlag.AlignHCenter)
         self._title_lbl.setWordWrap(True)
-        lay.addWidget(self._title_lbl)
+        if inline:
+            # The dock variant sits next to a 24px icon: 13px keeps it
+            # quieter than a section title.
+            self._title_lbl.setStyleSheet(
+                f"font-size: {font_px('SM')}px; font-weight: 600;")
+        text_col.addWidget(self._title_lbl)
 
         self._hint_lbl = None
         if hint:
             self._hint_lbl = QLabel(hint)
             self._hint_lbl.setObjectName("emptyStateHint")
-            self._hint_lbl.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+            self._hint_lbl.setAlignment(
+                Qt.AlignmentFlag.AlignLeft if inline else Qt.AlignmentFlag.AlignHCenter)
             self._hint_lbl.setWordWrap(True)
-            lay.addWidget(self._hint_lbl)
+            text_col.addWidget(self._hint_lbl)
 
-        self._action_btn = None
-        if action_text:
-            self._action_btn = QPushButton(action_text)
-            self._action_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-            if on_action is not None:
-                self._action_btn.clicked.connect(on_action)
-            row = QHBoxLayout()
-            row.addStretch(1)
-            row.addWidget(self._action_btn)
-            row.addStretch(1)
-            lay.addLayout(row)
+        if inline:
+            lay.addLayout(text_col, 1)
+            lay.addStretch(0)
+        else:
+            if action_text:
+                self._action_btn = QPushButton(action_text)
+                self._action_btn.setObjectName("accentBtn")
+                self._action_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+                if on_action is not None:
+                    self._action_btn.clicked.connect(on_action)
+                row = QHBoxLayout()
+                row.addStretch(1)
+                row.addWidget(self._action_btn)
+                row.addStretch(1)
+                lay.addLayout(row)
 
-        lay.addStretch(1)
-        self.setSizePolicy(QSizePolicy.Policy.Expanding,
-                           QSizePolicy.Policy.Expanding)
+            lay.addStretch(1)
+
+        self.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Preferred if inline
+            else QSizePolicy.Policy.Expanding)
+
+        self.reapply()
 
     # ── live theming ────────────────────────────────────────────────
     def reapply(self):
@@ -91,11 +126,9 @@ class EmptyState(QWidget):
         Call from the owning surface's reapply_theme; showEvent also
         re-fetches, covering most lifecycles.
         """
-        pm = get_pixmap(self._icon_name, _B * 3)
+        pm = get_pixmap(self._icon_name, self._icon_px)
         if not pm.isNull():
-            for child in self.findChildren(QLabel):
-                if child.objectName() == "emptyStateIcon":
-                    child.setPixmap(pm)
+            self._icon_lbl.setPixmap(pm)
 
     def showEvent(self, ev):
         super().showEvent(ev)

@@ -99,8 +99,8 @@ class MetricCard(QFrame):
     def _restyle(self):
         """Inline styles from current tokens (creation + theme change)."""
         self._title_label.setStyleSheet(
-            f"color: {Color.TEXT_DIM}; font-size: 12px; font-weight: 600;"
-            " text-transform: uppercase; letter-spacing: 0.05em;"
+            f"color: {Color.TEXT_SEC}; font-size: {font_px('XS')}px;"
+            " font-weight: 600; letter-spacing: 0;"
         )
         value_color = Color.TEXT
         extra = ""
@@ -109,7 +109,8 @@ class MetricCard(QFrame):
             extra = " font-weight: 600;"
         self._value_label.setFont(self._value_font)
         self._value_label.setStyleSheet(f"color: {value_color};{extra}")
-        self._subtitle_label.setStyleSheet(f"color: {Color.TEXT_SEC}; font-size: 12px;")
+        self._subtitle_label.setStyleSheet(
+            f"color: {Color.TEXT_SEC}; font-size: {font_px('SM')}px;")
         self._apply_bar_style()
 
     def retheme(self):

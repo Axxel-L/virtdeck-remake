@@ -98,43 +98,43 @@ class Color:
     """Active theme — color tokens (light by default)."""
 
     # Backgrounds
-    BG          = "#fafafa"   # window
+    BG          = "#ececf1"   # window (macOS system group background)
     PANEL       = "#ffffff"   # panels/cards/controls
-    RAISED      = "#f4f5f7"   # raised hover background
-    TRACK       = "#f3f4f6"   # sunken background: progress track, segments
-    ALT_ROW     = "#f8f9fb"   # table row alternation
+    RAISED      = "#f6f6f8"   # raised hover background
+    TRACK       = "#e8e8ed"   # sunken background: progress track, segments
+    ALT_ROW     = "#f7f7f9"   # table row alternation
 
     # Borders
-    BORDER          = "#e5e7eb"
-    BORDER_LIGHT    = "#f0f1f4"
-    BORDER_STRONG   = "#cbd5e1"   # emphasized control border
+    BORDER          = "#d7d7dc"
+    BORDER_LIGHT    = "#e9e9ee"
+    BORDER_STRONG   = "#b9b9c0"   # emphasized control border
 
     # Text
-    TEXT        = "#181c26"
-    TEXT_SEC    = "#5f6774"
-    TEXT_DIM    = "#868a8f"
-    DISABLED    = "#868a8f"
+    TEXT        = "#1d1d1f"
+    TEXT_SEC    = "#5a5a61"
+    TEXT_DIM    = "#76767d"
+    DISABLED    = "#76767d"
     ON_ACCENT   = "#ffffff"   # text/stroke on saturated color
 
-    # Accent
-    ACCENT          = "#0a6ed1"
-    ACCENT_HOVER    = "#005bbf"
-    ACCENT_LIGHT    = "#e8f0fe"
-    ACCENT_PRESSED  = "#c6dafc"   # pressed control (spin arrows)
+    # Accent — dark enough for ON_ACCENT to keep 4.5:1 (WCAG).
+    ACCENT          = "#0066cc"
+    ACCENT_HOVER    = "#005cb8"
+    ACCENT_LIGHT    = "#e5f0ff"
+    ACCENT_PRESSED  = "#cfe4ff"   # pressed control (spin arrows)
 
     # Status
-    SUCCESS     = "#15803d"  # contrast >=4.5 on light backgrounds
+    SUCCESS     = "#17702f"  # contrast >=4.5 on light backgrounds
     SUCCESS_LIGHT = "#bbf7d0"  # light green on dark surfaces (toast)
-    WARNING     = "#92600a"  # contrast >=4.5 on light backgrounds
-    WARNING_TEXT = "#92600a"  # dark amber hint text (contrast >=4.5)
-    DANGER      = "#b91c1c"   # error accent in text/borders (contrast >=4.5)
-    DANGER_SOLID         = "#c0392b"   # saturated red: solid text, button
+    WARNING     = "#8a5a00"  # contrast >=4.5 on light backgrounds
+    WARNING_TEXT = "#8a5a00"  # dark amber hint text (contrast >=4.5)
+    DANGER      = "#c4161c"   # error accent in text/borders (contrast >=4.5)
+    DANGER_SOLID         = "#c9342b"   # saturated red: solid text, button
     DANGER_SOLID_HOVER   = "#e74c3c"
     DANGER_SOLID_PRESSED = "#a93226"
 
-    STATUS_OK    = "#15803d"   # status indicators/text (contrast >=4.5)
-    STATUS_WARN  = "#92600a"
-    STATUS_ERR   = "#b91c1c"
+    STATUS_OK    = "#17702f"   # status indicators/text (contrast >=4.5)
+    STATUS_WARN  = "#8a5a00"
+    STATUS_ERR   = "#c4161c"
 
     # Rows and surfaces
     HOVER       = "#e8edf4"   # row/cell highlight
@@ -142,13 +142,13 @@ class Color:
     TOAST_BG    = "#1f2937"   # dark toast backdrop
 
     # Scrollbar
-    SCROLLBAR_BG     = "#eef1f5"
-    SCROLLBAR_HANDLE = "#c0c6d0"
-    SCROLLBAR_HOVER  = "#a4abb8"
+    SCROLLBAR_BG     = "#ececf1"
+    SCROLLBAR_HANDLE = "#c7c7cc"
+    SCROLLBAR_HOVER  = "#a8a8ae"
 
     # Icons
-    ICON_FG     = "#4b5563"   # primary SVG icon stroke
-    ICON_FG_DIM = "#374151"   # secondary stroke
+    ICON_FG     = "#3a3a3c"   # primary SVG icon stroke
+    ICON_FG_DIM = "#4a4a4d"   # secondary stroke
     # Icon color layer (Д5/S2): the brand layer is one shape language in
     # every theme; the tokens make the colors theme-addressable (a theme
     # can mute the layer, e.g. ICON_BRAND = ICON_FG, for a monochrome look)
@@ -1159,6 +1159,305 @@ def _build_qss() -> str:
         border-top: 1px solid {Color.BORDER_LIGHT};
         font-size: {fx}px;
         color: {Color.TEXT_SEC};
+    }}
+
+    /* ════════════════════════════════════════════════════════════════
+       Apple-inspired pass (light macOS): compact chrome, restrained
+       hierarchy, softer materials, segmented tabs. Later rules win by
+       cascade; values stay on the spacing/radius/type scales.
+       ════════════════════════════════════════════════════════════════ */
+
+    QMainWindow {{
+        background: {Color.BG};
+    }}
+    QWidget#sidebarPanel {{
+        background: {Color.PANEL};
+        border-right: 1px solid {Color.BORDER_LIGHT};
+    }}
+
+    /* Chrome: a light material that separates structure without a rule */
+    QToolBar {{
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 {Color.PANEL}, stop:1 {Color.RAISED});
+        border: none;
+        border-bottom: 1px solid {Color.BORDER_LIGHT};
+        padding: 6px 12px;
+        spacing: 4px;
+    }}
+    QToolBar::separator {{
+        width: 1px;
+        background: {Color.BORDER};
+        margin: 6px 6px;
+    }}
+    QToolButton {{
+        border: none;
+        border-radius: 8px;
+        padding: 4px 6px;
+        background: transparent;
+        color: {Color.ICON_FG};
+    }}
+    QToolButton:hover {{
+        background: {Color.RAISED};
+        color: {Color.TEXT};
+    }}
+    QToolButton:pressed {{
+        background: {Color.TRACK};
+    }}
+    QToolButton:checked {{
+        background: {Color.ACCENT_LIGHT};
+        color: {Color.ACCENT};
+    }}
+    QToolButton:focus {{
+        background: {Color.RAISED};
+    }}
+
+    /* Sidebar/tree: 24px rows, quiet hover, filled selection */
+    QTreeWidget, QTreeView {{
+        background: transparent;
+        border: none;
+        outline: none;
+        alternate-background-color: transparent;
+        font-size: {fs}px;
+    }}
+    QTreeWidget::item, QTreeView::item {{
+        padding: 3px 6px;
+        min-height: 24px;
+        border: none;
+        border-radius: 6px;
+    }}
+    QTreeWidget::item:hover, QTreeView::item:hover {{
+        background: {Color.RAISED};
+    }}
+    QTreeWidget::item:selected, QTreeView::item:selected {{
+        background: {Color.ACCENT_LIGHT};
+        color: {Color.TEXT};
+        border: none;
+        font-weight: 600;
+    }}
+    QTreeView::branch {{
+        background: transparent;
+    }}
+    QTreeView::branch:selected {{
+        background: transparent;
+    }}
+
+    /* Tables: header becomes a quiet caption, rows get air */
+    QTableWidget, QTableView {{
+        background: {Color.PANEL};
+        alternate-background-color: {Color.ALT_ROW};
+        gridline-color: {Color.BORDER_LIGHT};
+        border: 1px solid {Color.BORDER_LIGHT};
+        border-radius: 10px;
+        font-size: {fs}px;
+        selection-background-color: {Color.ACCENT_LIGHT};
+        selection-color: {Color.TEXT};
+    }}
+    QTableWidget::item, QTableView::item {{
+        padding: 6px 8px;
+        border: none;
+    }}
+    QTableWidget::item:selected, QTableView::item:selected {{
+        background: {Color.ACCENT_LIGHT};
+        color: {Color.TEXT};
+    }}
+    QHeaderView::section {{
+        background: {Color.PANEL};
+        border: none;
+        border-bottom: 1px solid {Color.BORDER_LIGHT};
+        padding: 6px 8px;
+        font-size: {fx}px;
+        font-weight: 600;
+        text-transform: none;
+        letter-spacing: 0;
+        color: {Color.TEXT_SEC};
+    }}
+    QHeaderView::section:hover {{
+        color: {Color.TEXT};
+    }}
+
+    /* Tabs: Apple segmented control instead of underline tabs */
+    QTabWidget::pane {{
+        border: none;
+        border-top: 1px solid {Color.BORDER_LIGHT};
+        background: transparent;
+        padding: 16px 0 0 0;
+    }}
+    QTabBar {{
+        background: {Color.TRACK};
+        border-radius: 8px;
+    }}
+    QTabBar::tab {{
+        background: transparent;
+        border: none;
+        border-radius: 6px;
+        padding: 6px 12px;
+        margin: 2px;
+        color: {Color.TEXT_SEC};
+        font-size: {fs}px;
+        font-weight: 500;
+    }}
+    QTabBar::tab:hover {{
+        background: {Color.RAISED};
+        color: {Color.TEXT};
+    }}
+    QTabBar::tab:selected {{
+        background: {Color.PANEL};
+        color: {Color.TEXT};
+        font-weight: 600;
+    }}
+
+    /* Controls: 8px radius, white fill, quiet border, clear focus */
+    QPushButton {{
+        padding: 6px 12px;
+        border: 1px solid {Color.BORDER};
+        border-radius: 8px;
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 {Color.PANEL}, stop:1 {Color.RAISED});
+        color: {Color.TEXT};
+        font-weight: 500;
+    }}
+    QPushButton:hover {{
+        background: {Color.PANEL};
+        border-color: {Color.BORDER_STRONG};
+    }}
+    QPushButton:pressed {{
+        background: {Color.TRACK};
+    }}
+    QPushButton:disabled {{
+        color: {Color.DISABLED};
+        background: {Color.ALT_ROW};
+        border-color: {Color.BORDER_LIGHT};
+    }}
+    QPushButton#accentBtn {{
+        background: {Color.ACCENT};
+        color: {Color.ON_ACCENT};
+        border: 1px solid {Color.ACCENT};
+    }}
+    QPushButton#accentBtn:hover {{
+        background: {Color.ACCENT_HOVER};
+        border-color: {Color.ACCENT_HOVER};
+    }}
+    QPushButton#accentBtn:pressed {{
+        background: {Color.ACCENT_HOVER};
+    }}
+    QPushButton#dangerBtn {{
+        background: {Color.DANGER_SOLID};
+        color: {Color.ON_ACCENT};
+        border: 1px solid {Color.DANGER_SOLID};
+    }}
+    QPushButton#dangerBtn:hover {{
+        background: {Color.DANGER_SOLID_HOVER};
+        border-color: {Color.DANGER_SOLID_HOVER};
+    }}
+    QPushButton#dangerBtn:pressed {{
+        background: {Color.DANGER_SOLID_PRESSED};
+    }}
+
+    QLineEdit, QComboBox, QSpinBox, QPlainTextEdit {{
+        border: 1px solid {Color.BORDER};
+        border-radius: 8px;
+        padding: 6px 8px;
+        background: {Color.PANEL};
+        color: {Color.TEXT};
+        font-size: {fs}px;
+        min-height: 20px;
+        selection-background-color: {Color.ACCENT_LIGHT};
+        selection-color: {Color.TEXT};
+    }}
+    QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QPlainTextEdit:focus {{
+        border-color: {Color.ACCENT};
+    }}
+    QComboBox::drop-down {{
+        border: none;
+        width: 24px;
+    }}
+
+    /* Menus and tooltips: floating materials */
+    QMenu {{
+        border: 1px solid {Color.BORDER};
+        border-radius: 8px;
+        background: {Color.PANEL};
+        padding: 4px;
+    }}
+    QMenu::item {{
+        padding: 6px 24px 6px 8px;
+        border-radius: 6px;
+        color: {Color.TEXT};
+    }}
+    QMenu::item:selected {{
+        background: {Color.ACCENT};
+        color: {Color.ON_ACCENT};
+    }}
+    QMenu::separator {{
+        height: 1px;
+        background: {Color.BORDER_LIGHT};
+        margin: 4px 6px;
+    }}
+    QToolTip {{
+        background: {Color.TEXT};
+        color: {Color.PANEL};
+        border: none;
+        border-radius: 6px;
+        padding: 4px 8px;
+        font-size: {fs}px;
+    }}
+
+    /* Splitters and scrollbars read as hairlines over content */
+    QSplitter::handle {{
+        width: 4px;
+        background: transparent;
+    }}
+    QSplitter::handle:hover {{
+        background: {Color.BORDER};
+    }}
+    QScrollBar:vertical, QScrollBar:horizontal {{
+        background: transparent;
+    }}
+    QScrollBar::handle:vertical, QScrollBar::handle:horizontal {{
+        background: {Color.SCROLLBAR_HANDLE};
+        border-radius: 4px;
+    }}
+    QScrollBar::handle:vertical:hover, QScrollBar::handle:horizontal:hover {{
+        background: {Color.SCROLLBAR_HOVER};
+    }}
+
+    /* Cards: a single material, no heavy frame */
+    QFrame#metricCard, QFrame#cardList {{
+        background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+            stop:0 {Color.PANEL}, stop:1 {Color.RAISED});
+        border: 1px solid {Color.BORDER_LIGHT};
+        border-radius: 10px;
+    }}
+    QFrame#cardRow:hover {{
+        background: {Color.RAISED};
+    }}
+
+    /* Empty state primitive: icon halo + primary action */
+    QLabel#emptyStateIcon {{
+        background: {Color.ACCENT_LIGHT};
+        border: 1px solid {Color.BORDER_LIGHT};
+        border-radius: 10px;
+    }}
+    QLabel#emptyStateTitle {{
+        color: {Color.TEXT};
+        font-size: {fb}px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+    }}
+    QLabel#emptyStateHint {{
+        color: {Color.TEXT_SEC};
+        font-size: {fs}px;
+    }}
+
+    /* Status bar: quiet text, no form-like chrome */
+    QStatusBar {{
+        background: {Color.PANEL};
+        border-top: 1px solid {Color.BORDER_LIGHT};
+        font-size: {fx}px;
+        color: {Color.TEXT_SEC};
+    }}
+    QStatusBar::item {{
+        border: none;
     }}
 """
 

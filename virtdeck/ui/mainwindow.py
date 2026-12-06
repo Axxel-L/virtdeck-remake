@@ -118,6 +118,16 @@ class MainWindow(QMainWindow):
         self.resize(1600, 900)
 
         theme.load()
+        # Bake the saved theme before any panel exists: icon pixmaps freeze
+        # the active ICON_FG at render time, so a dark theme applied later
+        # left dark-gray icons on a dark background until a manual switch.
+        saved_theme = load_ui_state("theme") or "light"
+        if saved_theme != "light":
+            try:
+                theme.load_theme(saved_theme, persist=False)
+            except Exception:
+                logger.error("saved theme %r failed", saved_theme,
+                             exc_info=True)
 
         self.nodes_cfg = nodes_cfg or []
         # Audit 4.2, D3: two active representatives of the SAME configured
@@ -2739,24 +2749,22 @@ class MainWindow(QMainWindow):
                 logger.error("=== END FREEZE REPORT ===")
 
     def _status_combo_style(self):
-        return (f"QComboBox {{ font-size: 12px; border: 1px solid {Color.BORDER_STRONG}; border-radius: 3px; "
-                f"padding: 1px 4px; background: {Color.TRACK}; color: {Color.TEXT}; }}"
-                f"QComboBox:hover {{ border-color: {Color.BORDER_STRONG}; background: {Color.HOVER}; }}"
+        """Quiet status-bar control: text-like until hovered."""
+        return (f"QComboBox {{ font-size: 12px; border: 1px solid transparent; border-radius: 6px; "
+                f"padding: 2px 6px; background: transparent; color: {Color.TEXT_SEC}; }}"
+                f"QComboBox:hover {{ border-color: {Color.BORDER_LIGHT}; background: {Color.RAISED}; "
+                f"color: {Color.TEXT}; }}"
                 f"QComboBox::drop-down {{ border: none; width: 16px; }}"
-                f"QComboBox QAbstractItemView {{ font-size: 12px; }}")
+                f"QComboBox QAbstractItemView {{ font-size: 12px; border: 1px solid {Color.BORDER}; "
+                f"background: {Color.PANEL}; selection-background-color: {Color.ACCENT_LIGHT}; "
+                f"selection-color: {Color.TEXT}; }}")
 
     def _build_theme_switcher(self):
         """Theme switcher — a permanent status bar widget, next to the language."""
         from ..plugins import get_registry
         from . import theme as theme_mod
-        from .theme import load_theme
 
         saved = load_ui_state("theme") or "light"
-        if saved != "light":
-            try:
-                load_theme(saved, persist=False)
-            except Exception as exc:
-                logger.error("saved theme %r failed: %s", saved, exc)
         self._theme_combo = QComboBox()
         self._theme_combo.setMinimumWidth(110)
         self._theme_combo.setAccessibleName(tr("Theme"))

@@ -12,7 +12,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QHBoxLayout,
     QInputDialog,
-    QLabel,
     QLineEdit,
     QMenu,
     QStyle,
@@ -41,6 +40,7 @@ from .i18n import tr
 from .icons import CONTROL_ICON_SIZE, base_size, get_icon, init_icons, make_loading_icon
 from .theme import Color
 from .utils import build_cfg_index, status_text
+from .widgets.empty_state import EmptyState
 
 VM_KEY_ROLE = Qt.UserRole + 1
 ITEM_KEY_ROLE = Qt.UserRole + 2
@@ -271,6 +271,8 @@ class TreePanel(QWidget):
 
     def __init__(self, nodes_cfg):
         super().__init__()
+        self.setObjectName("sidebarPanel")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.nodes_cfg = nodes_cfg
         self._cfg_by_name = build_cfg_index(self.nodes_cfg)
         self._tree_notes = load_tree_notes()
@@ -363,11 +365,10 @@ class TreePanel(QWidget):
         self._toggled = False
         self._toggle_btn.clicked.connect(self._toggle_expand)
 
-        self._empty_label = QLabel(tr("No servers added.\nPress + to add"))
-        self._empty_label.setAlignment(Qt.AlignCenter)
-        self._empty_label.setWordWrap(True)
-        self._empty_label.setStyleSheet(f"color: {Color.TEXT_DIM}; font-size: 13px; padding: 40px 20px;")
-        layout.addWidget(self._empty_label)
+        empty_msg = tr("No servers added.\nPress + to add")
+        empty_title, _, empty_hint = empty_msg.partition("\n")
+        self._empty_state = EmptyState("host", empty_title, empty_hint)
+        layout.addWidget(self._empty_state)
 
         self.tree = GroupTreeWidget(self)
         # Redesign (audit 2026-10-08): a single column with no header,
@@ -1554,7 +1555,7 @@ class TreePanel(QWidget):
     def _update_empty_visibility(self):
         """Show/hide the hint when the tree is empty."""
         has_items = self.tree.topLevelItemCount() > 0
-        self._empty_label.setVisible(not has_items)
+        self._empty_state.setVisible(not has_items)
         self.tree.setVisible(has_items)
         self._toggle_btn.setVisible(has_items)
 

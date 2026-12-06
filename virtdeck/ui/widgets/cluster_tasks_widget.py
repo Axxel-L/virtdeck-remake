@@ -210,17 +210,40 @@ class ClusterTasksWidget(QWidget):
         self._empty = EmptyState(
             "history",
             tr("No tasks in the last 24h"),
-            tr("Tasks from all connected hosts appear here"))
+            inline=True)
         self._empty.setAttribute(
             Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self._table_stack.addWidget(self._empty)
         layout.addWidget(self.table, 1)
         layout.addWidget(filter_widget)
 
+    def showEvent(self, event):
+        super().showEvent(event)
+        self._sync_empty_inset()
+
+    def _sync_empty_inset(self):
+        """Keep the inline empty state below the column header.
+
+        The empty state is stacked over the whole table (headers
+        included), so its top inset must clear the header or the title
+        collides with the column captions.
+        """
+        try:
+            header_h = self.table.horizontalHeader().height()
+            self._empty.layout().setContentsMargins(
+                12, header_h + 6, 12, 6)
+        except RuntimeError:
+            pass
+
     def set_tasks(self, tasks: list[Task]):
         self._all_tasks = tasks
         # U12/L10: the final "0 tasks" is an empty state, not bare headers
         self._empty.setVisible(not tasks)
+        # No rows means no grid: otherwise the empty-state row reads as a
+        # striped, half-built table under the inline message.
+        self.table.setShowGrid(bool(tasks))
+        self.table.setAlternatingRowColors(bool(tasks))
+        self._sync_empty_inset()
         # Re-apply the active filter instead of dumping everything into the
         # table; also re-inserts any in-flight progress rows.
         self._apply_filter()

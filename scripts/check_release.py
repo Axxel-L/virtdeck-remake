@@ -41,6 +41,11 @@ def read(relpath: str) -> str:
     return (REPO / relpath).read_text(encoding="utf-8")
 
 
+def _norm_version(value: str) -> str:
+    """Compare the human marker (`0.1.0-dev`) with PEP 440 (`0.1.0.dev0`)."""
+    return value.strip().lower().lstrip("v").replace("-dev", ".dev0")
+
+
 def check_versions() -> str:
     pyproject = read("pyproject.toml")
     match = re.search(r'^version\s*=\s*"([^"]+)"', pyproject, re.M)
@@ -58,9 +63,13 @@ def check_versions() -> str:
         ok(f"pyproject.toml and __init__.py agree on {version}")
 
     readme = read("README.md")
-    documented = set(re.findall(r"\*\*Version (\d+\.\d+\.\d+)\*\*", readme))
-    if documented != {version}:
-        fail(f"README version marker {sorted(documented)} != {version}")
+    documented = {
+        _norm_version(v)
+        for v in re.findall(r"\*\*Version ([0-9A-Za-z.+-]+)\*\*", readme)
+    }
+    expected = _norm_version(version)
+    if documented != {expected}:
+        fail(f"README version marker {sorted(documented)} != {expected}")
     else:
         ok(f"README references the current version {version}")
     return version

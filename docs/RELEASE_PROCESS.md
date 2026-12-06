@@ -6,13 +6,19 @@ deliberately small; the previous upstream package-repository pipeline is gone.
 
 ## Versioning
 
-Semantic versioning:
+Semantic versioning. The rebuild is on the `0.1.x` line:
 
 | Change | Pattern |
 |---|---|
-| Fix | `3.1.X` |
-| Feature | `3.X.0` |
+| Fix | `0.1.X` |
+| Feature | `0.X.0` |
 | Global change | `X.0.0` |
+
+Pre-releases use the `-dev` suffix (`0.1.0-dev`, normalized to
+`0.1.0.dev0` by build tools). Tags keep the human form: `v0.1.0-dev`.
+
+Branches: feature work lands on `dev`; `main` is the stable line. CI must
+cover both branches. Tag a release only from `main` after merging `dev`.
 
 The version lives in two code files and the lock:
 

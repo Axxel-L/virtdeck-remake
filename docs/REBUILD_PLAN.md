@@ -78,8 +78,8 @@ Qt UI 1:1 is explicitly out of scope.
 - **No upstream infrastructure.** `repo.mclure.ru`, the upstream GPG key and
   the site checks were removed from CI. `repo-packages.yml` is preserved as a
   manual script under `packaging/repo/`.
-- **Versioning.** The app stays at 3.1.2 during the rebuild; release
-  artifacts are produced from tags, not from the plan branch.
+- **Versioning.** The rebuild starts the `0.1.0-dev` line; release
+  artifacts are produced from tags on `main`, not from `dev`.
 
 ## Gates
 

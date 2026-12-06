@@ -2,7 +2,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
 
 from .i18n import tr
-from .theme import Color, font_px
+from .theme import Color
 
 
 class AboutDialog(QDialog):
@@ -17,17 +17,12 @@ class AboutDialog(QDialog):
         layout.setContentsMargins(28, 24, 28, 20)
 
         from .. import __author__, __license__, __version__
-
-        title = QLabel("VirtDeck")
-        # A4: the title uses the type scale (DISPLAY role) instead of an
-        # absolute point size — it follows the system font scale now.
-        f = title.font()
-        f.setPixelSize(font_px("DISPLAY"))
-        f.setBold(True)
-        title.setFont(f)
-        title.setAlignment(Qt.AlignCenter)
-        title.setStyleSheet(f"color: {Color.TEXT};")
-        layout.addWidget(title)
+        from .brand import lockup_pixmap
+        hero = QLabel()
+        hero.setAlignment(Qt.AlignCenter)
+        hero.setPixmap(lockup_pixmap(140, None))
+        hero.setStyleSheet("background: transparent;")
+        layout.addWidget(hero)
 
         version_label = QLabel(f"v{__version__}")
         version_label.setAlignment(Qt.AlignCenter)
@@ -42,7 +37,7 @@ class AboutDialog(QDialog):
         info_rows = [
             (tr("Author"), __author__),
             (tr("License"), __license__),
-            (tr("Source"), "github.com/mcluremail/virtdeck"),
+            (tr("Source"), "github.com/Axxel-L/virtdeck-remake"),
         ]
         for label, value in info_rows:
             row = QHBoxLayout()

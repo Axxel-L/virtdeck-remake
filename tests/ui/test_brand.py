@@ -39,6 +39,19 @@ class TestAssets:
         for st in brand.TRAY_STATES:
             for v in ("light", "dark"):
                 assert (brand.ASSETS / f"tray-{st}-{v}.svg").exists()
+                assert (brand.ASSETS / f"tray-{st}-{v}-compact.svg").exists()
+
+    def test_lockup_is_pure_vector_without_external_fonts(self):
+        for variant in ("light", "dark"):
+            source = (brand.ASSETS / f"lockup-{variant}.svg").read_text(encoding="utf-8")
+            assert "<text" not in source
+            assert "font-family" not in source
+            assert "<image" not in source
+
+    def test_lockup_height_is_respected(self, qtbot):
+        pm = brand.lockup_pixmap(44, "light")
+        assert pm.height() == 44
+        assert pm.width() == round(44 * brand._LOCKUP_ASPECT)
 
 
 class TestVariant:

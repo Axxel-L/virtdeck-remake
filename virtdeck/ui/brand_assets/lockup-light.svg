@@ -1,9 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 320" width="1240" height="320">
-  <g transform="translate(24 20)">
-    <path fill="#1A2E3F" d="M 36 29 C 32 29, 29 33, 31 38 L 122 239 C 125 246, 130 250, 136 249 C 141 248, 144 245, 147 239 L 246 38 C 248 33, 245 29, 240 29 L 196 29 C 191 29, 188 32, 186 37 L 139 119 C 138 122, 136 123, 134 119 L 92 37 C 90 32, 87 29, 82 29 Z"/>
-    <path fill="#F67A19" d="M 270 38 C 266 36, 262 38, 260 43 L 247 68 C 245 73, 247 78, 252 80 L 260 84 C 282 94, 296 113, 296 137 C 296 164, 278 184, 253 187 L 207 187 C 202 187, 199 189, 197 193 L 184 217 C 181 223, 185 230, 192 230 L 255 230 C 305 228, 341 190, 342 139 C 343 91, 315 51, 270 38 Z"/>
-    <circle fill="#09A56F" cx="328" cy="229" r="18"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 320">
+  <g transform="translate(24 32) scale(.58)">
+    <rect x="48" y="48" width="160" height="112" rx="24" fill="#0A6ED1"/>
+    <rect x="48" y="96" width="160" height="112" rx="24" fill="#2563EB"/>
+    <rect x="48" y="144" width="160" height="64" rx="24" fill="#93C5FD"/>
+    <rect x="84" y="124" width="88" height="16" rx="8" fill="#FFFFFF" opacity=".82"/>
+    <circle cx="184" cy="184" r="18" fill="#F59E0B"/>
   </g>
-  <text x="434" y="222" fill="#1A2E3F" font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
-        font-size="150" font-weight="800" letter-spacing="-3">Virt<tspan fill="#F67A19">Deck</tspan></text>
+  <g fill="#1F2937" transform="translate(390 72)">
+    <path d="M0 20h32l26 98 26-98h32L72 150H44z"/>
+    <rect x="126" y="20" width="26" height="130"/>
+    <rect x="126" y="0" width="26" height="26" rx="13"/>
+    <path d="M178 20h26v22c10-17 24-26 44-26v30c-28-2-44 12-44 40v64h-26z"/>
+    <path d="M266 20h26v20h34v24h-34v48c0 10 5 14 16 14h18v24h-24c-29 0-36-12-36-38V64h-20V40h20z"/>
+    <path fill-rule="evenodd" d="M350 0h62c58 0 94 30 94 75s-36 75-94 75h-62zm30 28v94h30c38 0 64-17 64-47s-26-47-64-47z"/>
+    <path d="M548 28h26v18c10-14 26-22 45-22 36 0 58 28 58 66s-22 64-58 64c-19 0-35-8-45-22v18h-26zm62 20c-24 0-38 16-38 42s14 42 38 42c23 0 38-16 38-42s-15-42-38-42z"/>
+    <path d="M708 24c38 0 62 27 62 68v10h-104c4 24 20 38 44 38c16 0 29-6 40-17l16 18c-15 15-34 23-58 23c-43 0-70-29-70-71c0-40 27-69 70-69zm-42 60h76c-3-22-15-36-37-36c-21 0-35 14-39 36z"/>
+    <path d="M792 24c40 0 66 28 66 70s-26 70-66 70c-24 0-42-10-52-28l20-16c8 14 18 22 32 22c23 0 38-19 38-48s-15-48-38-48c-14 0-24 8-32 22l-20-16c10-18 28-28 52-28z"/>
+    <path d="M884 0h26v82l44-58h34l-48 60l52 66h-36l-46-60v60h-26z"/>
+  </g>
 </svg>

@@ -10,10 +10,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PySide6.QtCore import QByteArray, Qt
+from PySide6.QtCore import QByteArray, QRectF, Qt
 from PySide6.QtGui import QIcon, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QWidget
+from PySide6.QtWidgets import QApplication, QHBoxLayout, QLabel, QWidget
 
 from .icons import CONTROL_ICON_SIZE
 
@@ -32,11 +32,18 @@ def _svg_bytes(name: str) -> QByteArray:
 
 
 def _render(name: str, width: int, height: int) -> QPixmap:
+    app = QApplication.instance()
+    dpr = 1.0
+    if app is not None:
+        screen = app.primaryScreen()
+        if screen is not None:
+            dpr = max(1.0, float(screen.devicePixelRatio()))
     renderer = QSvgRenderer(_svg_bytes(name))
-    pixmap = QPixmap(width, height)
+    pixmap = QPixmap(max(1, round(width * dpr)), max(1, round(height * dpr)))
+    pixmap.setDevicePixelRatio(dpr)
     pixmap.fill(Qt.transparent)
     painter = QPainter(pixmap)
-    renderer.render(painter)
+    renderer.render(painter, QRectF(0, 0, pixmap.width(), pixmap.height()))
     painter.end()
     return pixmap
 
@@ -83,7 +90,9 @@ def make_logo_icon(size: int = 256, variant: str | None = None) -> QIcon:
     key = ("logo", v, size)
     icon = _ICON_CACHE.get(key)
     if icon is None:
-        icon = QIcon(_render(f"icon-{v}", size, size))
+        icon = QIcon()
+        for px in (16, 32, 64, 128, 256, size):
+            icon.addPixmap(_render(f"icon-{v}", px, px), QIcon.Normal, QIcon.On)
         _ICON_CACHE[key] = icon
     return icon
 
@@ -98,7 +107,9 @@ def tray_icon(state: str = "ok", variant: str | None = None,
     key = ("tray", name)
     icon = _ICON_CACHE.get(key)
     if icon is None:
-        icon = QIcon(_render(name, 64, 64))
+        icon = QIcon()
+        for px in (16, 32, 64):
+            icon.addPixmap(_render(name, px, px), QIcon.Normal, QIcon.On)
         _ICON_CACHE[key] = icon
     return icon
 

@@ -1,11 +1,15 @@
 # VirtDeck Remake
 
+<p align="center">
+  <img src="docs/assets/virtdeck-banner.svg" alt="VirtDeck stacked deck brand" width="1280">
+</p>
+
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![UI](https://img.shields.io/badge/UI-PySide6-green.svg)](https://doc.qt.io/qtforpython/)
 [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey.svg)](#)
 
-**Version 3.1.2** · Desktop client for **Proxmox VE** (8006) and
+**Version 0.1.0-dev** · Desktop client for **Proxmox VE** (8006) and
 **Proxmox Backup Server** (8007).
 
 > **Attribution.** This repository is a personal remake/derivative of

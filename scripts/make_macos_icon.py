@@ -23,16 +23,15 @@ SIZES = (16, 32, 128, 256, 512)
 
 
 def render_1024(dest: Path) -> None:
-    from PySide6.QtCore import QByteArray, Qt
-    from PySide6.QtGui import QGuiApplication, QImage, QPainter
+    from PySide6.QtCore import QByteArray, QRectF, Qt
+    from PySide6.QtGui import QImage, QPainter
     from PySide6.QtSvg import QSvgRenderer
 
-    app = QGuiApplication.instance() or QGuiApplication([])  # noqa: F841
     renderer = QSvgRenderer(QByteArray(SVG.read_bytes()))
     image = QImage(1024, 1024, QImage.Format_ARGB32)
     image.fill(Qt.transparent)
     painter = QPainter(image)
-    renderer.render(painter)
+    renderer.render(painter, QRectF(0, 0, 1024, 1024))
     painter.end()
     image.save(str(dest))
 

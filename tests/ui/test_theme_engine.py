@@ -484,11 +484,11 @@ class TestBuiltinThemePlugins:
         from virtdeck.ui.icons import _dot_geometry
 
         cx, r = _dot_geometry('<svg viewBox="0 0 16 16">')
-        assert cx == pytest.approx(12.667, abs=0.01)
-        assert r == pytest.approx(3.0)
+        assert cx == pytest.approx(13.68, abs=0.01)
+        assert r == pytest.approx(1.68)
         cx, r = _dot_geometry('<svg viewBox="0 0 24 24">')
-        assert r == pytest.approx(4.5)
-        assert cx == pytest.approx(19.0)
+        assert r == pytest.approx(2.52)
+        assert cx == pytest.approx(20.52)
 
     def test_combo_lists_all_builtin_themes(self, main_window):
         combo = main_window._theme_combo

@@ -23,7 +23,7 @@ import os
 import re
 from enum import Enum
 
-from PySide6.QtCore import QByteArray, Qt
+from PySide6.QtCore import QByteArray, QRectF, Qt
 from PySide6.QtGui import QIcon, QPainter, QPixmap
 from PySide6.QtSvg import QSvgRenderer
 
@@ -201,12 +201,15 @@ def _render_pixmap(svg: str, size: int, dpr: float, opacity: float = 1.0) -> QPi
     renderer = QSvgRenderer(QByteArray(svg.encode("utf-8")))
     pixmap = QPixmap(px, px)
     pixmap.fill(Qt.transparent)
-    pixmap.setDevicePixelRatio(dpr)
     painter = QPainter(pixmap)
     if opacity != 1.0:
         painter.setOpacity(opacity)
-    renderer.render(painter)
+    # Render into the whole device rect, then tag the DPR. Tagging the
+    # pixmap first made QSvgRenderer scale against the logical viewport,
+    # so on 2x screens every glyph was clipped to a fragment.
+    renderer.render(painter, QRectF(0, 0, px, px))
     painter.end()
+    pixmap.setDevicePixelRatio(dpr)
     return pixmap
 
 
@@ -215,9 +218,14 @@ def _render_icon(svg: str, size: int, dpr: float, opacity: float = 1.0) -> QIcon
     icon = QIcon()
     icon.addPixmap(pixmap, QIcon.Mode.Normal)
     icon.addPixmap(pixmap, QIcon.Mode.Active)
-    # Qt picks Mode.Disabled automatically on disabled widgets; keep the
-    # explicit faded bitmap so the 50% opacity contract holds everywhere.
-    icon.addPixmap(pixmap, QIcon.Mode.Disabled)
+    if opacity != 1.0:
+        icon.addPixmap(pixmap, QIcon.Mode.Disabled)
+    else:
+        # Qt only greys the icon at draw time when the style supports it;
+        # ship an explicit faded bitmap so disabled menus/buttons are
+        # consistently dimmed instead of keeping the enabled bitmap.
+        icon.addPixmap(_render_pixmap(svg, size, dpr, 0.45),
+                       QIcon.Mode.Disabled)
     return icon
 
 
@@ -259,10 +267,15 @@ def _status_color(status):
 
 
 def _dot_geometry(tmpl: str):
-    """(progress, dot center factor) — kept for the pack-free status dot."""
+    """(center, radius) of the status dot, proportional to the viewBox.
+
+    The old pack reserved ~11% of the grid for the dot (r 14/128). The
+    previous 4.5/24 radius covered a third of a HeroIcon and clipped at
+    the bottom-right corner.
+    """
     m = re.search(r'viewBox="0 0 (\d+(?:\.\d+)?)', tmpl)
     vb = float(m.group(1)) if m else 24.0
-    return 19.0 * vb / 24.0, 4.5 * vb / 24.0
+    return 0.855 * vb, 0.105 * vb
 
 
 def _with_status_dot(svg: str, status: str, color: str) -> str:

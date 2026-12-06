@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
+from PySide6.QtGui import QIcon
 
 from virtdeck.ui import icons
 from virtdeck.ui.theme import Color, load_theme
@@ -134,6 +136,66 @@ def test_status_dot_overlay_differs_from_plain_icon(qapp):
 def test_legacy_icon_pack_is_gone():
     ui_dir = Path(icons.__file__).parent
     assert not (ui_dir / "icons_pack").exists()
+
+
+def test_2x_render_is_centered_and_not_clipped(qapp):
+    """Retina regression: tagging DPR before painting clipped every glyph.
+
+    The 2x glyph used to be rendered against the logical viewport, so a
+    24px icon showed only the top-left slice of a 48px drawing.
+    """
+    svg = icons._tint(icons._raw_svg("add", "outline"), Color.ICON_FG)
+    pixmap = icons._render_pixmap(svg, 24, 2.0)
+    image = pixmap.toImage()
+    coords = [
+        (x, y)
+        for y in range(image.height())
+        for x in range(image.width())
+        if image.pixelColor(x, y).alpha() > 20
+    ]
+    assert coords
+    xs = [x for x, _ in coords]
+    ys = [y for _, y in coords]
+    left = min(xs)
+    right = image.width() - 1 - max(xs)
+    top = min(ys)
+    bottom = image.height() - 1 - max(ys)
+    assert abs(left - right) <= 2, (left, right)
+    assert abs(top - bottom) <= 2, (top, bottom)
+    assert min(left, right) > 0
+
+
+def test_status_dot_fits_inside_the_viewbox(qapp):
+    """The dot must not cover a third of a 24px icon nor clip at the edge."""
+    svg = icons._with_status_dot(
+        icons._raw_svg("vm", "outline"), "running", Color.ICON_FG)
+    match = re.search(
+        r'<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"', svg)
+    assert match
+    cx, cy, radius = (float(g) for g in match.groups())
+    stroke = max(1.0, radius * 0.28)
+    assert cx == cy
+    assert radius <= 3.0
+    assert cx - radius - stroke / 2 > 0
+    assert cx + radius + stroke / 2 <= 24.0
+
+
+def test_disabled_mode_is_not_the_enabled_bitmap(qapp):
+    """No explicit Disabled pixmap: Qt generates the faded variant."""
+    normal = icons.icon("start", size=24, variant="outline")
+    enabled = normal.pixmap(24, QIcon.Mode.Normal)
+    disabled = normal.pixmap(24, QIcon.Mode.Disabled)
+    assert not disabled.isNull()
+
+    def alpha_sum(pixmap):
+        image = pixmap.toImage()
+        return sum(
+            image.pixelColor(x, y).alpha()
+            for y in range(image.height())
+            for x in range(image.width())
+        )
+
+    assert alpha_sum(disabled) < alpha_sum(enabled)
 
 
 def test_unknown_name_falls_back_to_an_information_icon(qapp):

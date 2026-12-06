@@ -4,14 +4,18 @@ A release is a tagged commit that produces four artifact sets: Python
 wheel/sdist, Linux bundle, Windows bundle and macOS `.app`. The process is
 deliberately small; the previous upstream package-repository pipeline is gone.
 
+The development branch is `dev`; stable releases merge to `main`. Tags are cut
+from `main`. Development versions use `0.1.0-dev` in prose and `0.1.0.dev0`
+in Python/PEP 440 metadata.
+
 ## Versioning
 
 Semantic versioning:
 
 | Change | Pattern |
 |---|---|
-| Fix | `3.1.X` |
-| Feature | `3.X.0` |
+| Fix | `0.1.X` |
+| Feature | `0.X.0` |
 | Global change | `X.0.0` |
 
 The version lives in two code files and the lock:
@@ -22,6 +26,10 @@ The version lives in two code files and the lock:
 
 They must agree; `python3 scripts/check_release.py` enforces the first two and
 CI installs from the lock.
+
+Tag names may use `v0.1.0-dev` while project metadata uses `0.1.0.dev0`.
+The release workflow normalizes both forms and fails before building if the
+tag does not match `pyproject.toml` and `virtdeck/__init__.py`.
 
 ## Steps
 
@@ -56,6 +64,7 @@ CI installs from the lock.
 | `release` | all artifacts + `checksums.txt` on the GitHub Release |
 
 `workflow_dispatch` builds the same artifacts without creating a release.
+Tags create a GitHub Release and tags containing `-` are prereleases.
 
 ## macOS signing and notarization
 
@@ -63,6 +72,8 @@ Optional and secret-gated (`docs/BUILD_MACOS.md`). Add these repository
 secrets; the job still works without them (unsigned local-launchable build):
 
 - `MACOS_SIGN_IDENTITY` — `Developer ID Application: ...`
+- `MACOS_CERTIFICATE_P12` — base64-encoded Developer ID `.p12`
+- `MACOS_CERTIFICATE_PASSWORD` — password for the `.p12`
 - `APPLE_ID`
 - `APPLE_TEAM_ID`
 - `APPLE_APP_PASSWORD` — app-specific password

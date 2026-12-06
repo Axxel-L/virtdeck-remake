@@ -41,6 +41,16 @@ def read(relpath: str) -> str:
     return (REPO / relpath).read_text(encoding="utf-8")
 
 
+def normalize_version(version: str) -> str:
+    """Normalize tag/dev spellings to PEP 440 for release matching."""
+    value = version.strip()
+    if value.startswith("v"):
+        value = value[1:]
+    if re.fullmatch(r"\d+\.\d+\.\d+-dev", value):
+        value = value[:-4] + ".dev0"
+    return value
+
+
 def check_versions() -> str:
     pyproject = read("pyproject.toml")
     match = re.search(r'^version\s*=\s*"([^"]+)"', pyproject, re.M)
@@ -58,8 +68,10 @@ def check_versions() -> str:
         ok(f"pyproject.toml and __init__.py agree on {version}")
 
     readme = read("README.md")
-    documented = set(re.findall(r"\*\*Version (\d+\.\d+\.\d+)\*\*", readme))
-    if documented != {version}:
+    documented = set(re.findall(r"\*\*Version ([0-9A-Za-z.+-]+)\*\*", readme))
+    normalized_readme = {normalize_version(v) for v in documented}
+    normalized_version = normalize_version(version)
+    if normalized_readme != {normalized_version}:
         fail(f"README version marker {sorted(documented)} != {version}")
     else:
         ok(f"README references the current version {version}")
@@ -219,7 +231,16 @@ def check_artifacts() -> None:
 
 def main() -> int:
     print(f"Release checks in {REPO}\n")
-    check_versions()
+    version = check_versions()
+    if len(sys.argv) > 1:
+        if sys.argv[1] != "--tag" or len(sys.argv) != 3:
+            fail("usage: scripts/check_release.py [--tag vX.Y.Z]")
+        else:
+            tag = sys.argv[2]
+            if normalize_version(tag) != normalize_version(version):
+                fail(f"tag {tag} does not match project version {version}")
+            else:
+                ok(f"tag {tag} matches project version {version}")
     check_ci_matrix()
     check_i18n()
     check_workflows()

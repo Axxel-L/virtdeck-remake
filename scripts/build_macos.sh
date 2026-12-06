@@ -37,8 +37,10 @@ fi
 
 if [ -n "${MACOS_SIGN_IDENTITY:-}" ]; then
   echo "Signing with $MACOS_SIGN_IDENTITY"
+  xattr -cr "$APP"
   codesign --deep --force --options runtime --timestamp \
     --sign "$MACOS_SIGN_IDENTITY" "$APP"
+  codesign --verify --deep --strict --verbose=2 "$APP"
 fi
 
 if [ -n "${APPLE_ID:-}" ] && [ -n "${APPLE_TEAM_ID:-}" ] \

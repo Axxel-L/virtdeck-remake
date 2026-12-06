@@ -2,8 +2,8 @@
 
 VirtDeck is a **Python 3.10+ / PySide6 desktop client for Proxmox VE (PVE) and
 Proxmox Backup Server (PBS)**: one window, multi-cluster monitoring and VM/CT
-management, no web server. Version **3.1.2** (`pyproject.toml` and
-`virtdeck/__init__.py`). GPL-3.0.
+management, no web server. Development version **0.1.0-dev** (`pyproject.toml`
+and `virtdeck/__init__.py`; PEP 440 `0.1.0.dev0`). GPL-3.0.
 
 This is the entry point for AI agents. Use progressive disclosure: read this
 file, then `docs/README.md`, then only the canonical doc the task needs.

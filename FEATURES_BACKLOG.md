@@ -47,6 +47,7 @@
 | B25 | Connection profiles | planned |
 | B26 | Storage edit on detail page | planned |
 | UX/UI | Consolidation 3.1.0 | ✅ v3.1.0 |
+| B27 | Brand kit, rounded surfaces, release workflow | implemented (platform CI pending) |
 
 ## Open items
 

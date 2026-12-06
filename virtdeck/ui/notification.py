@@ -1,7 +1,7 @@
 import sys
 import weakref
 
-from PySide6.QtCore import QPoint, QPropertyAnimation, Qt, QTimer
+from PySide6.QtCore import QEasingCurve, QPoint, QPropertyAnimation, Qt, QTimer
 from PySide6.QtWidgets import (
     QApplication,
     QGraphicsOpacityEffect,
@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 )
 
 from .i18n import tr
+from .motion import Spring
 from .theme import Color
 
 
@@ -50,7 +51,8 @@ class FadeToast(QWidget):
         self._fade_timer.timeout.connect(self._start_fade)
 
         self._fade_anim = QPropertyAnimation(self._opacity_effect, b"opacity")
-        self._fade_anim.setDuration(600)
+        self._fade_anim.setDuration(260)
+        self._fade_anim.setEasingCurve(QEasingCurve.Type.OutCubic)
         self._fade_anim.setStartValue(1.0)
         self._fade_anim.setEndValue(0.0)
         self._fade_anim.finished.connect(self.deleteLater)
@@ -60,10 +62,26 @@ class FadeToast(QWidget):
         p = self.parent()
         if p:
             parent_pos = p.mapToGlobal(QPoint(0, 0))
-            self.move(parent_pos.x() + p.width() - self.width() - 20, parent_pos.y() + offset_y)
+            self._base_pos = QPoint(
+                parent_pos.x() + p.width() - self.width() - 20,
+                parent_pos.y() + offset_y)
+        else:
+            self._base_pos = QPoint(0, offset_y)
+
+        # Materialize with a spring: opacity + 10px slide, interruptible,
+        # and a no-op when the OS asks for reduced motion.
+        self._entrance = Spring(self._apply_entrance, response=0.32)
+        self._entrance.jump(0.0)
+        self._entrance.to(1.0)
 
         self.show()
         self._fade_timer.start()
+
+    def _apply_entrance(self, value):
+        v = max(0.0, min(1.0, value))
+        self._opacity_effect.setOpacity(v)
+        self.move(self._base_pos.x(),
+                  round(self._base_pos.y() - 10 * (1.0 - v)))
 
     def _toast_style(self, fg=None):
         """A2: the sheet is re-rendered from tokens (no string surgery).
@@ -98,6 +116,10 @@ class FadeToast(QWidget):
             pass
 
     def _start_fade(self):
+        try:
+            self._entrance.stop()
+        except (RuntimeError, AttributeError):
+            pass
         try:
             self._fade_anim.start()
         except RuntimeError:
@@ -152,6 +174,10 @@ class NotificationManager:
                 try:
                     ref._fade_anim.stop()
                 except RuntimeError:
+                    pass
+                try:
+                    ref._entrance.stop()
+                except (RuntimeError, AttributeError):
                     pass
                 try:
                     ref.deleteLater()

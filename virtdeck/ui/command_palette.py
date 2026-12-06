@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
 from .action_registry import Selection
 from .i18n import tr
 from .icons import base_size, get_icon
+from .motion import fade_in_window
 from .theme import Color
 
 logger = logging.getLogger(__name__)
@@ -50,6 +51,7 @@ class CommandPalette(QDialog):
         self._registry = registry
         self._selection_provider = selection_provider
         self._selection = Selection()
+        self._fade = None
         self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
         self.setModal(False)
 
@@ -113,6 +115,7 @@ class CommandPalette(QDialog):
         self._header.setVisible(bool(label))
         self._input.clear()
         self._refresh("")
+        self._fade = fade_in_window(self)
         self.show()
         self.raise_()
         self.activateWindow()

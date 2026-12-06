@@ -364,7 +364,7 @@ SPACING = (4, 8, 12, 16, 24)
 SPACING_MICRO = (1, 2, 3, 6)
 
 # RADIUS — corner radius stops (xs..xl).
-RADIUS = {"XS": 3, "SM": 4, "MD": 6, "LG": 8, "XL": 10}
+RADIUS = {"XS": 3, "SM": 4, "MD": 8, "LG": 10, "XL": 12, "XXL": 16}
 
 # Type scale — relative roles, resolved to px against the application
 # font at QSS build time. The application font is NOT pinned (GAP-2):
@@ -1191,7 +1191,7 @@ def _build_qss() -> str:
     }}
     QToolButton {{
         border: none;
-        border-radius: 8px;
+        border-radius: {RADIUS['LG']}px;
         padding: 4px 6px;
         background: transparent;
         color: {Color.ICON_FG};
@@ -1223,7 +1223,7 @@ def _build_qss() -> str:
         padding: 3px 6px;
         min-height: 24px;
         border: none;
-        border-radius: 6px;
+        border-radius: {RADIUS['MD']}px;
     }}
     QTreeWidget::item:hover, QTreeView::item:hover {{
         background: {Color.RAISED};
@@ -1247,7 +1247,7 @@ def _build_qss() -> str:
         alternate-background-color: {Color.ALT_ROW};
         gridline-color: {Color.BORDER_LIGHT};
         border: 1px solid {Color.BORDER_LIGHT};
-        border-radius: 10px;
+        border-radius: {RADIUS['XL']}px;
         font-size: {fs}px;
         selection-background-color: {Color.ACCENT_LIGHT};
         selection-color: {Color.TEXT};
@@ -1284,12 +1284,12 @@ def _build_qss() -> str:
     }}
     QTabBar {{
         background: {Color.TRACK};
-        border-radius: 8px;
+        border-radius: {RADIUS['LG']}px;
     }}
     QTabBar::tab {{
         background: transparent;
         border: none;
-        border-radius: 6px;
+        border-radius: {RADIUS['MD']}px;
         padding: 6px 12px;
         margin: 2px;
         color: {Color.TEXT_SEC};
@@ -1310,7 +1310,7 @@ def _build_qss() -> str:
     QPushButton {{
         padding: 6px 12px;
         border: 1px solid {Color.BORDER};
-        border-radius: 8px;
+        border-radius: {RADIUS['LG']}px;
         background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
             stop:0 {Color.PANEL}, stop:1 {Color.RAISED});
         color: {Color.TEXT};
@@ -1355,7 +1355,7 @@ def _build_qss() -> str:
 
     QLineEdit, QComboBox, QSpinBox, QPlainTextEdit {{
         border: 1px solid {Color.BORDER};
-        border-radius: 8px;
+        border-radius: {RADIUS['LG']}px;
         padding: 6px 8px;
         background: {Color.PANEL};
         color: {Color.TEXT};
@@ -1375,13 +1375,13 @@ def _build_qss() -> str:
     /* Menus and tooltips: floating materials */
     QMenu {{
         border: 1px solid {Color.BORDER};
-        border-radius: 8px;
+        border-radius: {RADIUS['LG']}px;
         background: {Color.PANEL};
         padding: 4px;
     }}
     QMenu::item {{
         padding: 6px 24px 6px 8px;
-        border-radius: 6px;
+        border-radius: {RADIUS['MD']}px;
         color: {Color.TEXT};
     }}
     QMenu::item:selected {{
@@ -1397,7 +1397,7 @@ def _build_qss() -> str:
         background: {Color.TEXT};
         color: {Color.PANEL};
         border: none;
-        border-radius: 6px;
+        border-radius: {RADIUS['MD']}px;
         padding: 4px 8px;
         font-size: {fs}px;
     }}
@@ -1415,7 +1415,7 @@ def _build_qss() -> str:
     }}
     QScrollBar::handle:vertical, QScrollBar::handle:horizontal {{
         background: {Color.SCROLLBAR_HANDLE};
-        border-radius: 4px;
+        border-radius: {RADIUS['SM']}px;
     }}
     QScrollBar::handle:vertical:hover, QScrollBar::handle:horizontal:hover {{
         background: {Color.SCROLLBAR_HOVER};
@@ -1426,7 +1426,7 @@ def _build_qss() -> str:
         background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
             stop:0 {Color.PANEL}, stop:1 {Color.RAISED});
         border: 1px solid {Color.BORDER_LIGHT};
-        border-radius: 10px;
+        border-radius: {RADIUS['XL']}px;
     }}
     QFrame#cardRow:hover {{
         background: {Color.RAISED};
@@ -1436,7 +1436,7 @@ def _build_qss() -> str:
     QLabel#emptyStateIcon {{
         background: {Color.ACCENT_LIGHT};
         border: 1px solid {Color.BORDER_LIGHT};
-        border-radius: 10px;
+        border-radius: {RADIUS['XL']}px;
     }}
     QLabel#emptyStateTitle {{
         color: {Color.TEXT};

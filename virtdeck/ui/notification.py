@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
 
 from .i18n import tr
 from .motion import Spring
-from .theme import Color
+from .theme import RADIUS, Color
 
 
 class FadeToast(QWidget):
@@ -94,7 +94,7 @@ class FadeToast(QWidget):
             font-size: 12px;
             font-weight: 500;
             background: {self._bg_color};
-            border-radius: 6px;
+            border-radius: {RADIUS['MD']}px;
             padding: 8px 16px;
         """
 

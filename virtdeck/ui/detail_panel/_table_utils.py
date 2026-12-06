@@ -17,7 +17,7 @@ from ...domain._format import (
 )
 from ..hover import enable_row_hover
 from ..i18n import tr
-from ..theme import Color, enable_column_reorder, enable_table_autofit
+from ..theme import RADIUS, Color, enable_column_reorder, enable_table_autofit
 from ..widgets.spinner import SpinnerWidget
 from ._constants import _HEADER_STYLE
 
@@ -184,7 +184,7 @@ def make_filterable_table(table):
     search.setPlaceholderText(tr("Filter"))
     search.setStyleSheet(
         f"QLineEdit {{ font-size: 12px; padding: 4px 8px; border: 1px solid {Color.BORDER_STRONG}; "
-        f"border-radius: 3px; margin: 4px 4px 0 4px; }}"
+        f"border-radius: {RADIUS['XS']}px; margin: 4px 4px 0 4px; }}"
     )
     debounce = QTimer(container)
     debounce.setSingleShot(True)

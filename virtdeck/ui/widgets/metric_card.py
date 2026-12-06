@@ -4,7 +4,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QProgressBar, QSizePolicy, QVBoxLayout
 
-from ..theme import Color, font_px, token_name, usage_color
+from ..theme import RADIUS, Color, font_px, token_name, usage_color
 from .spinner import SpinnerWidget
 
 # Live cards: inline styles are baked in at creation time, so they must be
@@ -125,8 +125,8 @@ class MetricCard(QFrame):
         # a private 50/80 dictionary with an accent-colored normal bar.
         bar_color = self._bar_color if self._bar_color else usage_color(pct)
         self._bar.setStyleSheet(
-            f"QProgressBar {{ background: {Color.TRACK}; border: none; border-radius: 3px; }}"
-            f"QProgressBar::chunk {{ background: {bar_color}; border-radius: 3px; }}"
+            f"QProgressBar {{ background: {Color.TRACK}; border: none; border-radius: {RADIUS['XS']}px; }}"
+            f"QProgressBar::chunk {{ background: {bar_color}; border-radius: {RADIUS['XS']}px; }}"
         )
 
     def set_title(self, title):

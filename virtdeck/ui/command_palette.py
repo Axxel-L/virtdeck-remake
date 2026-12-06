@@ -27,7 +27,7 @@ from .action_registry import Selection
 from .i18n import tr
 from .icons import base_size, get_icon
 from .motion import fade_in_window
-from .theme import Color
+from .theme import RADIUS, Color
 
 logger = logging.getLogger(__name__)
 
@@ -128,11 +128,11 @@ class CommandPalette(QDialog):
         self._list.setIconSize(QSize(base_size(), base_size()))
         self._frame.setStyleSheet(
             f"QFrame#paletteFrame {{ background: {Color.RAISED};"
-            f" border: 1px solid {Color.BORDER_STRONG}; border-radius: 10px; }}"
+            f" border: 1px solid {Color.BORDER_STRONG}; border-radius: {RADIUS['XL']}px; }}"
         )
         self._input.setStyleSheet(
             f"QLineEdit {{ background: {Color.PANEL}; color: {Color.TEXT};"
-            f" border: 1px solid {Color.BORDER}; border-radius: 6px;"
+            f" border: 1px solid {Color.BORDER}; border-radius: {RADIUS['MD']}px;"
             " padding: 6px 10px; font-size: 14px;"
             f" selection-background-color: {Color.ACCENT}; }}"
             f"QLineEdit:focus {{ border: 1px solid {Color.ACCENT}; }}"
@@ -141,7 +141,7 @@ class CommandPalette(QDialog):
         self._list.setStyleSheet(
             f"QTreeWidget {{ background: transparent; color: {Color.TEXT};"
             " border: none; font-size: 13px; outline: 0; }"
-            "QTreeWidget::item { padding: 3px; border-radius: 4px; }"
+            f"QTreeWidget::item {{ padding: 3px; border-radius: {RADIUS['SM']}px; }}"
             f"QTreeWidget::item:selected {{ background: {Color.ACCENT};"
             f" color: {Color.ON_ACCENT}; }}"
         )

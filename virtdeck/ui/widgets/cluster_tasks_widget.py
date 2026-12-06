@@ -20,7 +20,7 @@ from ...config import load_ui_state, save_ui_state
 from ...domain.task import Task
 from ..hover import enable_row_hover
 from ..i18n import format_datetime, tr, tr_dict
-from ..theme import Color, enable_column_reorder, enable_table_autofit
+from ..theme import RADIUS, Color, enable_column_reorder, enable_table_autofit
 from .empty_state import EmptyState
 
 TASK_COL_WIDTHS_KEY = "task_col_widths"
@@ -424,9 +424,9 @@ class ClusterTasksWidget(QWidget):
         bar.setValue(0)
         bar.setFixedHeight(16)
         bar.setStyleSheet(
-            f"QProgressBar {{ border: 1px solid {Color.BORDER_LIGHT}; border-radius: 3px;"
+            f"QProgressBar {{ border: 1px solid {Color.BORDER_LIGHT}; border-radius: {RADIUS['XS']}px;"
             f" text-align: center; font-size: 12px; }}"
-            f"QProgressBar::chunk {{ background: {Color.STATUS_WARN}; border-radius: 2px; }}"
+            f"QProgressBar::chunk {{ background: {Color.STATUS_WARN}; border-radius: {RADIUS['XS']}px; }}"
         )
         self.table.setCellWidget(row, 5, bar)
 

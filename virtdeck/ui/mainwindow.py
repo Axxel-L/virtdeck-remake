@@ -86,7 +86,7 @@ from .icons import get_icon
 from .notification import NotificationManager
 from .optimistic import OptimisticVMs
 from .search_dialog import GlobalSearchDialog
-from .theme import Color
+from .theme import RADIUS, Color
 from .tree_panel import TreePanel
 from .utils import build_cfg_index
 from .vm_actions import VM_ACTION_MESSAGE_LABELS, confirm_vm_action
@@ -2750,7 +2750,7 @@ class MainWindow(QMainWindow):
 
     def _status_combo_style(self):
         """Quiet status-bar control: text-like until hovered."""
-        return (f"QComboBox {{ font-size: 12px; border: 1px solid transparent; border-radius: 6px; "
+        return (f"QComboBox {{ font-size: 12px; border: 1px solid transparent; border-radius: {RADIUS['MD']}px; "
                 f"padding: 2px 6px; background: transparent; color: {Color.TEXT_SEC}; }}"
                 f"QComboBox:hover {{ border-color: {Color.BORDER_LIGHT}; background: {Color.RAISED}; "
                 f"color: {Color.TEXT}; }}"

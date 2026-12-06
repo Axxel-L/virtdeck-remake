@@ -43,9 +43,7 @@ def read(relpath: str) -> str:
 
 def normalize_version(version: str) -> str:
     """Normalize tag/dev spellings to PEP 440 for release matching."""
-    value = version.strip()
-    if value.startswith("v"):
-        value = value[1:]
+    value = version.strip().lower().lstrip("v")
     if re.fullmatch(r"\d+\.\d+\.\d+-dev", value):
         value = value[:-4] + ".dev0"
     return value

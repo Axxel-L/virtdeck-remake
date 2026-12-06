@@ -5,6 +5,21 @@
 > This file keeps full notes for the 3.1 line and v3.0.0, indexes the rest, and
 > is where new releases are appended.
 
+## v0.1.0-dev — rebuild line
+
+The project starts a new `0.x` line. The previous 3.x implementation and its
+full history stay archived in
+[`docs/archive/legacy/CHANGELOG.full.md`](docs/archive/legacy/CHANGELOG.full.md);
+`main` remains the stable baseline and `dev` carries the rebuild work.
+
+**New features**
+- HiDPI-safe HeroIcons rendering: the DPR is tagged after painting, so Retina screens get the whole glyph instead of a clipped fragment; the status dot follows the 24px viewBox and disabled icons are actually dimmed.
+- Apple-inspired light theme and shell: macOS palette, tighter typography hierarchy, segmented tabs, quieter tables, a distinct sidebar, and empty states with an icon halo and a primary action.
+- Interruptible spring motion for toast entrances and the command palette, with reduced-motion and reduced-transparency fallbacks read from macOS or `VIRTDECK_REDUCE_*`.
+
+**Internal**
+- Version reset to `0.1.0-dev` (PEP 440 `0.1.0.dev0`), separate `dev`/`main` branch model, and release checks that accept pre-release markers.
+
 ## v3.1.2 — the filled cards are visible again
 
 **Bug fixes**

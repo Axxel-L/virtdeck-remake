@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "virtdeck"
-version = "0.1.0.dev0"
+version = "0.1.0-dev"
 description = "Desktop client for Proxmox VE clusters"
 readme = "README.md"
 authors = [{ name = "Taurus McLure", email = "taurus@mclure.ru" }]

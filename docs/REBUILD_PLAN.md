@@ -78,8 +78,9 @@ Qt UI 1:1 is explicitly out of scope.
 - **No upstream infrastructure.** `repo.mclure.ru`, the upstream GPG key and
   the site checks were removed from CI. `repo-packages.yml` is preserved as a
   manual script under `packaging/repo/`.
-- **Versioning.** The remake starts at 0.1.0-dev (PEP 440 0.1.0.dev0);
-  release artifacts are produced from tags, not from the plan branch.
+- **Versioning.** The rebuild starts the `0.1.0-dev` line; release
+  artifacts use PEP 440 `0.1.0.dev0` metadata and are tagged on `main`,
+  not from `dev`.
 
 ## Gates
 
